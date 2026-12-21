@@ -43,10 +43,10 @@ version_0/
 ├── videos/                         its videos
 ├── datasets/                       observations/, renderings/
 ├── surrogate_policies/             surrogate_policy_<i>/, evaluation/
-└── latent_space_analysis/version_0/
+└── latent_space_analysis/base/
 ```
 
-The tables to compare with the manuscript: `version_0/latent_space_analysis/version_0/summary.md` and
+The tables to compare with the manuscript: `version_0/latent_space_analysis/base/summary.md` and
 `version_0/surrogate_policies/evaluation/behavior_reconstruction.json`.
 
 To follow the trainings: `python ../Maxalaar_Reinforcement_Learning/scripts/monitoring.py`.
