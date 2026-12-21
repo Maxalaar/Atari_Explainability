@@ -35,18 +35,19 @@ Or stage by stage, with the scripts of `../Maxalaar_Explainability/scripts/`: `g
 `train_surrogate_policies.py`, `evaluate_surrogate_policies.py`, `analyse_latent_space.py` (each takes only
 `--experimentation_configuration_file`).
 
-Results in `experiments/<machine>/<game>/`, ordered by policy:
+Results in `experiments/<machine>/<game>/version_0/`, one folder per initial policy holding everything made from it:
 
 ```
-training/version_0/                 the initial policy (its last checkpoint)
-videos/version_0/                   its videos
-datasets/observations/, datasets/renderings/
-surrogate_policies/surrogate_policy_<i>/, surrogate_policies/evaluation/
-latent_space_analysis/base/
+version_0/
+├── training/                       the initial policy (its last checkpoint)
+├── videos/                         its videos
+├── datasets/                       observations/, renderings/
+├── surrogate_policies/             surrogate_policy_<i>/, evaluation/
+└── latent_space_analysis/version_0/
 ```
 
-The tables to compare with the manuscript: `latent_space_analysis/base/summary.md` and
-`surrogate_policies/evaluation/behavior_reconstruction.json`.
+The tables to compare with the manuscript: `version_0/latent_space_analysis/version_0/summary.md` and
+`version_0/surrogate_policies/evaluation/behavior_reconstruction.json`.
 
 To follow the trainings: `python ../Maxalaar_Reinforcement_Learning/scripts/monitoring.py`.
 
