@@ -1,0 +1,15 @@
+# Results (datasets, surrogate policies, latent space analyses) and temporary files
+/experiments/
+/temporary/
+/secrets/
+
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json

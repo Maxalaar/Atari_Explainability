@@ -1,0 +1,160 @@
+"""The protocol shared by the six Atari games of the thesis: the same environment settings, the same PPO and the same
+network for the initial and the surrogate policies in every game (manuscript, chapter "Experiments"; changes in
+documentation/experiments.md). A game's configuration file, beside this one, only names its game; it imports this
+file by its name (get_configuration_class puts the configurations' folder on the path).
+
+Rewards: multiplied for learning by a constant chosen per game (REWARD_SCALE_FACTORS), so that the usual ones are
+of the order of 1; a positive constant keeps the optimal policy. The game's own score elsewhere."""
+
+import numpy as np
+from maxalaar_explainability.configuration import ExplainabilityExperimentationConfiguration
+from maxalaar_reinforcement_learning.architectures.cnn_ppo import CnnPPO
+from torch import nn
+
+# Name of the configuration -> name of the game in the Arcade Learning Environment.
+GAMES = {
+    'breakout': 'Breakout-v5',
+    'mario_bros': 'MarioBros-v5',
+    'ms_pacman': 'MsPacman-v5',
+    'pong': 'Pong-v5',
+    'space_invaders': 'SpaceInvaders-v5',
+    'surround': 'Surround-v5',
+}
+
+# Reward scale factor of the learning, per game: the manuscript's (Breakout had none in the thesis's run; 0.05 as
+# in its other Breakout configuration). Points per event: Space Invaders 5 to 30 an alien, 50 to 300 the mothership;
+# Pong 1; Breakout 1 to 7 a brick; Surround 1; Ms. Pac-Man 10 a pellet, up to 5000 a fruit; Mario Bros 10 to 800.
+REWARD_SCALE_FACTORS = {
+    'breakout': 0.05,
+    'mario_bros': 0.001,
+    'ms_pacman': 0.001,
+    'pong': 0.05,
+    'space_invaders': 0.05,
+    'surround': 0.1,
+}
+
+# The network of every policy, the initial one (PPO, its actor) and the surrogate ones: the Nature DQN convolutions
+# (Mnih et al. 2015), (out channels, kernel, stride), then 512 units, ReLU. On 64 x 64 frames, the representations
+# analysed: 32 x 15 x 15, 64 x 6 x 6, 64 x 4 x 4, then 512.
+CNN = [(32, 8, 4), (64, 4, 2), (64, 3, 1)]
+HIDDEN_LAYERS = [512]
+ACTIVATION = nn.ReLU
+
+# Environment steps of the training of the initial policy (one step: frameskip frames), the same in every game: a
+# fixed budget, for the games to be compared.
+TRAINING_STEPS = 40_000_000
+
+
+def environment_configuration(name: str) -> dict:
+    """The manuscript's observations and dynamics: 64 x 64 grayscale frames, 4 stacked, a decision every 5 frames,
+    sticky actions of probability 0.05. For learning: one life per episode and the game's reward scale factor."""
+    return {
+        'game_name': GAMES[name],
+        'repeat_action_probability': 0.05,
+        'frameskip': 5,
+        'resize_observation_shape': (64, 64),
+        'convert_to_grayscale': True,
+        'frame_stack_len': 4,
+        'normalize_observation': True,
+        'observation_numpy_type': np.float16,
+        'use_life_equal_episode': True,
+        'reward_scale_factor': REWARD_SCALE_FACTORS[name],
+    }
+
+
+# The dataset and the evaluation play whole games and count the game's own score.
+WHOLE_GAME = {'use_life_equal_episode': False, 'reward_scale_factor': 1.0}
+
+
+def atari_configuration(name: str) -> ExplainabilityExperimentationConfiguration:
+    configuration = ExplainabilityExperimentationConfiguration(
+        experimentation_name=name,
+        environment_name='AtariRllib',
+        environment_configuration=environment_configuration(name),
+    )
+
+    # Initial policy: PPO with the usual settings for Atari (Huang et al. 2022, "The 37 implementation details of
+    # proximal policy optimization", CleanRL's ppo_atari), but 64 environments of 128 steps per update: 16 processes
+    # x 4 environments (benchmark of 2026-12-21 on this machine: about 4100 steps per second, 1.66 times 8 x 2; 18 x 4
+    # only 4 % faster). Minibatches of 512 and 4 epochs: as many gradient steps per environment step as with 16
+    # environments.
+    reinforcement_learning = configuration.reinforcement_learning_configuration
+    reinforcement_learning.algorithm_name = 'PPO'
+    reinforcement_learning.architecture = CnnPPO
+    reinforcement_learning.architecture_configuration = {
+        # The convolutions are shared by the actor and the critic.
+        'configuration_cnn': CNN,
+        'configuration_hidden_layers': HIDDEN_LAYERS,
+        'activation_function_class': ACTIVATION,
+        'use_share_cnn': True,
+    }
+    reinforcement_learning.number_environment_runners = 16
+    reinforcement_learning.number_environment_per_environment_runners = 4
+    reinforcement_learning.number_cpus_per_environment_runners = 1
+    reinforcement_learning.rollout_fragment_length = 128
+    reinforcement_learning.train_batch_size = 16 * 4 * 128
+    reinforcement_learning.minibatch_size = 512
+    reinforcement_learning.number_epochs = 4
+    reinforcement_learning.gamma = 0.99
+    reinforcement_learning.lambda_gae = 0.95
+    reinforcement_learning.learning_rate = 1e-4  # constant (the user's choice, 2026-12-21)
+    reinforcement_learning.clip_policy_parameter = 0.1
+    reinforcement_learning.clip_value_function_parameter = 10.0
+    reinforcement_learning.value_function_loss_coefficient = 0.5
+    reinforcement_learning.entropy_coefficient = 0.01
+    reinforcement_learning.use_kullback_leibler_loss = False
+    reinforcement_learning.gradient_clip = 0.5
+    reinforcement_learning.gradient_clip_by = 'global_norm'
+    reinforcement_learning.compress_observations = True
+    reinforcement_learning.number_learners = 0
+    reinforcement_learning.number_gpus_per_learner = 1
+    reinforcement_learning.evaluation_interval = 100
+    reinforcement_learning.evaluation_num_environment_runners = 1
+    reinforcement_learning.evaluation_duration = 10
+    reinforcement_learning.checkpoint_frequency = 100
+    reinforcement_learning.number_checkpoint_to_keep = 5
+    # Checkpoints not ranked: the most recent ones are kept, and the initial policy is the last one (the end of the
+    # budget), with no selection step.
+    reinforcement_learning.checkpoint_score_attribute = None
+    reinforcement_learning.stopping_criterion = {'env_runners/num_env_steps_sampled_lifetime': TRAINING_STEPS}
+
+    # Videos of the initial policy (the library's scripts/record_videos.py): whole games, the game's rendering.
+    videos = configuration.video_episodes_generation_configuration
+    videos.minimal_number_videos = 30
+    videos.environment_configuration = WHOLE_GAME
+
+    # Trajectory datasets of the initial policy, on whole games.
+    dataset = configuration.trajectory_dataset_configuration
+    dataset.number_steps = 1_000_000
+    dataset.number_environments = 16
+    dataset.environment_configuration_overrides = WHOLE_GAME
+    renderings = configuration.rendering_dataset_configuration
+    renderings.number_steps = 5_000
+    renderings.number_environments = 4
+    renderings.environment_configuration_overrides = WHOLE_GAME
+
+    # Surrogate policies: the network of the initial policy (the user's choice, 2026-12-21), in every game.
+    surrogate = configuration.surrogate_policy_training_configuration
+    surrogate.number_surrogate_policies = 3
+    surrogate.configuration_cnn = CNN
+    surrogate.configuration_hidden_layers = HIDDEN_LAYERS
+    surrogate.activation_function_class = ACTIVATION
+    surrogate.learning_rate = 1e-4
+    surrogate.batch_size = 2048
+    surrogate.maximum_epochs = 300
+    surrogate.early_stopping_patience = 10
+    surrogate.data_loader_number_workers = 8
+
+    # Behavior reconstruction: 100 whole games, scored by the game.
+    evaluation = configuration.surrogate_policy_evaluation_configuration
+    evaluation.number_episodes = 100
+    evaluation.number_environments = 16
+    evaluation.environment_configuration_overrides = WHOLE_GAME
+
+    # Latent space analysis: 20 000 observations, k-means for K from 2 to 20, every representation.
+    analysis = configuration.latent_space_analysis_configuration
+    analysis.number_observations = 20_000
+    analysis.numbers_clusters = list(range(2, 21))
+    analysis.numbers_clusters_with_images = [2, 3, 4, 5, 6, 8, 10]
+    analysis.number_images_per_cluster = 10
+    return configuration

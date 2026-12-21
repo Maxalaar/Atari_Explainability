@@ -1,0 +1,16 @@
+# Not a package: the application of Maxalaar_Explainability to Atari (configurations, tests, results). This file only
+# configures the tools.
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# The configurations import atari_protocol.py by its name, as get_configuration_class lets them.
+pythonpath = ["configurations"]
+markers = ["slow: trains on an Atari game for a few minutes (pytest -m slow)"]
+addopts = "-m 'not slow'"

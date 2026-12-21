@@ -1,0 +1,58 @@
+# Atari Explainability
+
+Clustering Agent Representation on six Atari games (Breakout, Mario Bros, Ms. Pac-Man, Pong, Space Invaders,
+Surround): the thesis's experiments, with
+[Maxalaar_Reinforcement_Learning](https://github.com/Maxalaar/Maxalaar_Reinforcement_Learning) (training of the
+initial policy) and Maxalaar_Explainability (explanation). The protocol, the targets and what differs from the
+thesis: [documentation/experiments.md](documentation/experiments.md).
+
+Not a package, nothing imports it: `configurations/atari_protocol.py` holds the settings shared by the six games,
+and each game's file (`configurations/<game>.py`) only names its game.
+
+## Installation
+
+The three repositories side by side in the same parent folder:
+
+```bash
+conda create -n Maxalaar_Explainability python=3.13
+conda activate Maxalaar_Explainability
+pip install -e "../Maxalaar_Reinforcement_Learning[atari,development]" -e ../Maxalaar_Explainability
+python ../Maxalaar_Reinforcement_Learning/scripts/install_ray_patch.py
+```
+
+## Run, from this folder (example: Space Invaders)
+
+```bash
+# 1. Initial policy (PPO, 40 M steps), then its videos (30 whole games)
+python ../Maxalaar_Reinforcement_Learning/scripts/train.py --experimentation_configuration_file configurations/space_invaders.py
+python ../Maxalaar_Reinforcement_Learning/scripts/record_videos.py --experimentation_configuration_file configurations/space_invaders.py
+
+# 2. Every stage after it: datasets, surrogate policies, behavior reconstruction, latent space analysis
+python ../Maxalaar_Explainability/scripts/run_clustering_agent_representation.py --experimentation_configuration_file configurations/space_invaders.py
+```
+
+Or stage by stage, with the scripts of `../Maxalaar_Explainability/scripts/`: `generate_trajectory_datasets.py`,
+`train_surrogate_policies.py`, `evaluate_surrogate_policies.py`, `analyse_latent_space.py` (each takes only
+`--experimentation_configuration_file`).
+
+Results in `experiments/<machine>/<game>/`, ordered by policy:
+
+```
+training/version_0/                 the initial policy (its last checkpoint)
+videos/version_0/                   its videos
+datasets/observations/, datasets/renderings/
+surrogate_policies/surrogate_policy_<i>/, surrogate_policies/evaluation/
+latent_space_analysis/base/
+```
+
+The tables to compare with the manuscript: `latent_space_analysis/base/summary.md` and
+`surrogate_policies/evaluation/behavior_reconstruction.json`.
+
+To follow the trainings: `python ../Maxalaar_Reinforcement_Learning/scripts/monitoring.py`.
+
+## Tests
+
+```bash
+pytest            # the configurations (seconds)
+pytest -m slow    # the whole pipeline on Space Invaders with small settings (minutes)
+```
