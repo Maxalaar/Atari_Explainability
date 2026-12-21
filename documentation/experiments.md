@@ -74,10 +74,10 @@ training return was still rising: the user judged it could play better; trained 
 Throughput benchmark (400 000 steps each, minibatches of 512): 8 x 2: 2482 steps/s; 8 x 4: 3012; 8 x 8: 3575;
 16 x 2: 3488; 16 x 4: 4119; 18 x 4: 4286 (processes x environments per process).
 
-### 2026-12-21, ultralisk, Space Invaders: initial policy, version_0
+### 2026-12-21, ultralisk, Space Invaders: initial policy, base/version_0
 
 Trained as version_1 of the former layout, renamed version_0 when the first training was deleted and the experiments
-were laid out by policy (version_0/ holding training/, videos/, datasets/...).
+were laid out by policy (base/version_0/ holding training/, videos/, datasets/...).
 
 The protocol above: 40 M steps, 16 x 4 environments, constant learning rate 1e-4, last checkpoint. About 3900 steps
 per second, 2 h 50 of training. Stopped once at 33.5 M steps (Ray killed the trainer to reclaim memory: an
