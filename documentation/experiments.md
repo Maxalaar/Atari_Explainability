@@ -168,3 +168,8 @@ untrained networks (mean ARI over K: 0.73, 0.50, 0.43, 0.39 with the observation
 1 to 4; 0.73, 0.50, 0.47, 0.45 with the untrained networks'; 0.08 to 0.12 with the actions'): the representations still
 cluster the observations much as the pixels do. The network is not the thesis's (the protocol's Nature DQN network for
 every game), so its representation 4 is not the thesis's.
+
+Against the manuscript's figures (documentation/figures/space_invaders_against_the_manuscript.py):
+[by layer depth](figures/space_invaders_by_layer_depth.png), [best layer against K](figures/space_invaders_by_number_of_clusters.png).
+CU, AS and ACU follow the manuscript's on the first three convolutions; the gap is at the last layers: the
+manuscript's fourth convolution reached AS 0.72, this network has no fourth convolution and its dense layer only 0.55.
