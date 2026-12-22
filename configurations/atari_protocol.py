@@ -33,12 +33,15 @@ REWARD_SCALE_FACTORS = {
     'surround': 0.1,
 }
 
-# The network of every policy, the initial one (PPO, its actor) and the surrogate ones: the Nature DQN convolutions
-# (Mnih et al. 2015), (out channels, kernel, stride), then 512 units, ReLU. On 64 x 64 frames, the representations
-# analysed: 32 x 15 x 15, 64 x 6 x 6, 64 x 4 x 4, then 512.
-CNN = [(32, 8, 4), (64, 4, 2), (64, 3, 1)]
-HIDDEN_LAYERS = [512]
-ACTIVATION = nn.ReLU
+# The network of every policy, the initial one (PPO, its actor) and the surrogate ones, in every game: the largest of
+# the thesis's surrogate networks (its Breakout, Mario Bros, Ms. Pac-Man and Surround ones; the user's choice,
+# 2026-12-22): convolutions (out channels, kernel, stride), no padding, then dense layers of 512, 256 and 128 units,
+# LeakyReLU, no normalization. On 64 x 64 frames, the representations analysed: 16 x 31 x 31, 32 x 14 x 14,
+# 64 x 6 x 6, 128 x 2 x 2, then 512, 256, 128 (the manuscript's depths 1 to 4 and 6 to 8: it counted Flatten as its
+# depth 5).
+CNN = [(16, 4, 2), (32, 4, 2), (64, 4, 2), (128, 4, 2)]
+HIDDEN_LAYERS = [512, 256, 128]
+ACTIVATION = nn.LeakyReLU
 
 # Environment steps of the training of the initial policy (one step: frameskip frames), the same in every game: a
 # fixed budget, for the games to be compared.

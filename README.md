@@ -43,7 +43,7 @@ base/version_0/
 ├── training/                       the initial policy (its last checkpoint)
 ├── videos/                         its videos
 ├── datasets/                       observations/, renderings/
-└── surrogate_policies/<name>/       'base', or a variation of the protocol (manuscript_architecture...)
+└── surrogate_policies/<name>/       'base', or a variation of the protocol
     └── version_0/, version_1/...   a new one at each training
         ├── surrogate_policy_<i>/
         ├── evaluation/             behavior reconstruction

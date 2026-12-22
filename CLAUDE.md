@@ -23,9 +23,13 @@ Maxalaar_Explainability, as Beyond_All_Reason_Reinforcement_Learning is Maxalaar
   manuscript mean a problem. Targets and protocol changes: documentation/experiments.md (keep it up to date, add each
   run there).
 - The same protocol in every game (the thesis's differed by accident): one network for the initial and the surrogate
-  policies (the Nature DQN one, CNN / HIDDEN_LAYERS / ACTIVATION of atari_protocol.py), the same PPO (the usual Atari
+  policies (the largest of the thesis's surrogate networks, 4 convolutions then 512, 256, 128 units, LeakyReLU: the
+  user's choice, 2026-12-22, replacing the Nature DQN one; CNN / HIDDEN_LAYERS / ACTIVATION of atari_protocol.py), the
+  same PPO (the usual Atari
   settings rather than the thesis's), a fixed budget of 40 M steps, a constant learning rate of 1e-4, the last
   checkpoint as the initial policy.
 - Rewards for learning: multiplied by a constant per game (REWARD_SCALE_FACTORS, the thesis's), never clipped to
   their sign: the user prefers a scale to a clip (2026-12-21).
 - Never start a real training before the user says so.
+- legacy/ (beside experiments/, not versioned; 2026-12-22): the runs of the former protocol (Nature DQN network), set
+  aside, with their figures and the experiments.md of then.

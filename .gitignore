@@ -1,5 +1,6 @@
 # Results (datasets, surrogate policies, latent space analyses) and temporary files
 /experiments/
+/legacy/
 /temporary/
 /secrets/
 
