@@ -145,3 +145,26 @@ seeds; about 10 minutes): **1.012 ± 0.016**, target 0.97 ± 0.07: consistent wi
 
 Over 100 games the mean return is known within about ± 22 (216 / 10), ± 0.034 of the ratio: the three surrogate
 policies play as the initial policy.
+
+### 2026-12-22, ultralisk, Space Invaders: latent space analysis, base/version_0/latent_space_analysis/base/version_0
+
+Before it, the analysis was measured and optimized (Maxalaar_Explainability): k-means 5.3 times faster (the runs
+together, the points' norms once), the observations sampled from the step cache (1 s instead of 187 s), one network's
+representation in memory at a time. The whole analysis: 3 min 54 s (estimated about 20 min before); peak 2.7 GB of
+memory for the process, 4.0 GB on the graphics processor.
+
+20 000 observations, K from 2 to 20, 3 surrogate policies, 3 untrained networks:
+
+| Representation | Dimension | CU | AS | ACU | Silhouette |
+|---|---|---|---|---|---|
+| 1 (first convolution) | 7200 | 0.87 ± 0.08 | 0.24 ± 0.08 | 0.12 ± 0.09 | 0.19 ± 0.01 |
+| 2 **(best)** | 2304 | 0.84 ± 0.07 | 0.48 ± 0.12 | 0.32 ± 0.16 | 0.22 ± 0.02 |
+| 3 | 1024 | 0.76 ± 0.11 | 0.52 ± 0.09 | 0.28 ± 0.15 | 0.20 ± 0.01 |
+| 4 (dense layer) | 512 | 0.71 ± 0.10 | 0.55 ± 0.08 | 0.26 ± 0.11 | 0.22 ± 0.01 |
+
+Target: representation 4, CU 0.63 ± 0.11, AS 0.73 ± 0.06, ACU 0.35 ± 0.09. The best ACU is close (0.32), but CU is
+higher and AS lower than in the manuscript: to be understood. The triviality comes from the observations and the
+untrained networks (mean ARI over K: 0.73, 0.50, 0.43, 0.39 with the observations' clustering for the representations
+1 to 4; 0.73, 0.50, 0.47, 0.45 with the untrained networks'; 0.08 to 0.12 with the actions'): the representations still
+cluster the observations much as the pixels do. The network is not the thesis's (the protocol's Nature DQN network for
+every game), so its representation 4 is not the thesis's.

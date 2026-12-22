@@ -50,7 +50,9 @@ base/version_0/
 The tables to compare with the manuscript: `base/version_0/latent_space_analysis/base/version_<M>/summary.md` and
 `base/version_0/surrogate_policies/evaluation/behavior_reconstruction.json`.
 
-To follow the trainings: `python ../Maxalaar_Reinforcement_Learning/scripts/monitoring.py`.
+To follow every stage (the training of the initial policy, the datasets, the surrogate policies, their evaluation, the
+latent space analyses, and the state of each stage in the Text tab): `python ../Maxalaar_Explainability/scripts/monitoring.py`
+(stop the library's `monitoring.py` first: they share the page).
 
 ## Tests
 
