@@ -43,12 +43,15 @@ base/version_0/
 ├── training/                       the initial policy (its last checkpoint)
 ├── videos/                         its videos
 ├── datasets/                       observations/, renderings/
-├── surrogate_policies/             surrogate_policy_<i>/, evaluation/
-└── latent_space_analysis/base/     version_0/, version_1/...: a new one at each analysis
+└── surrogate_policies/<name>/       'base', or a variation of the protocol (manuscript_architecture...)
+    └── version_0/, version_1/...   a new one at each training
+        ├── surrogate_policy_<i>/
+        ├── evaluation/             behavior reconstruction
+        └── latent_space_analysis/base/   version_0/, version_1/...: a new one at each analysis
 ```
 
-The tables to compare with the manuscript: `base/version_0/latent_space_analysis/base/version_<M>/summary.md` and
-`base/version_0/surrogate_policies/evaluation/behavior_reconstruction.json`.
+The tables to compare with the manuscript, in `base/version_0/surrogate_policies/base/version_0/`:
+`latent_space_analysis/base/version_<M>/summary.md` and `evaluation/behavior_reconstruction.json`.
 
 To follow every stage (the training of the initial policy, the datasets, the surrogate policies, their evaluation, the
 latent space analyses, and the state of each stage in the Text tab): `python ../Maxalaar_Explainability/scripts/monitoring.py`

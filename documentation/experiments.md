@@ -146,7 +146,7 @@ seeds; about 10 minutes): **1.012 ± 0.016**, target 0.97 ± 0.07: consistent wi
 Over 100 games the mean return is known within about ± 22 (216 / 10), ± 0.034 of the ratio: the three surrogate
 policies play as the initial policy.
 
-### 2026-12-22, ultralisk, Space Invaders: latent space analysis, base/version_0/latent_space_analysis/base/version_0
+### 2026-12-22, ultralisk, Space Invaders: latent space analysis, base/version_0 (of surrogate_policies/base/version_0)
 
 Before it, the analysis was measured and optimized (Maxalaar_Explainability): k-means 5.3 times faster (the runs
 together, the points' norms once), the observations sampled from the step cache (1 s instead of 187 s), one network's
@@ -173,3 +173,40 @@ Against the manuscript's figures (documentation/figures/space_invaders_against_t
 [by layer depth](figures/space_invaders_by_layer_depth.png), [best layer against K](figures/space_invaders_by_number_of_clusters.png).
 CU, AS and ACU follow the manuscript's on the first three convolutions; the gap is at the last layers: the
 manuscript's fourth convolution reached AS 0.72, this network has no fourth convolution and its dense layer only 0.55.
+
+### 2026-12-22: the surrogate policies in families and versions
+
+As the analyses: surrogate_policies/<training_name>/version_K/ (surrogate_policy_<i>/, evaluation/,
+latent_space_analysis/<analysis_name>/version_M/), a new K at each training. The runs above were moved to
+surrogate_policies/base/version_0/ (with their analysis). The untrained networks of an analysis now take the
+architecture of the checkpoints analysed, not the configuration's.
+
+### 2026-12-22, ultralisk, Space Invaders: surrogate policies of the manuscript's architecture, surrogate_policies/manuscript_architecture/version_0
+
+Does the architecture explain the gap at the last layers? configurations/space_invaders_manuscript_architecture.py:
+the thesis's surrogate network (convolutions (16, 4, 2), (32, 4, 2), (64, 4, 2), (128, 4, 2), dense 128, LeakyReLU;
+representations of 15376, 6272, 2304, 512 and 128 dimensions), everything else as base/version_0 (same initial
+policy and datasets, learning rate 1e-4, batches of 2048, at most 300 epochs, patience 10). Estimated: about 2 h 40 of
+training (82 000 steps/s measured, 12 s an epoch), 10 min of evaluation, 6 min of analysis. Launched at 09:30, the
+three stages in a row (train, evaluate, analyse; logs in the version's folder parent).
+
+Done at 12:35 (training 2 h 56, evaluation 3 min, analysis 8 min: surrogate policy 0 reached the 300 epochs, 1 and 2 stopped early; best validation
+losses 0.155, 0.157, 0.165 against 0.155, 0.159, 0.159 for base). Behavior reconstruction 0.945 ± 0.040 (target
+0.97 ± 0.07; base 1.012 ± 0.016).
+
+| Layer | Dimension | CU | AS | ACU | Manuscript CU / AS / ACU |
+|---|---|---|---|---|---|
+| conv 1 | 15376 | 0.90 ± 0.07 | 0.16 ± 0.07 | 0.06 ± 0.07 | 0.75 / 0.28 / 0.03 |
+| conv 2 | 6272 | 0.84 ± 0.10 | 0.27 ± 0.09 | 0.10 ± 0.09 | 0.81 / 0.45 / 0.25 |
+| conv 3 | 2304 | 0.88 ± 0.07 | 0.33 ± 0.10 | 0.21 ± 0.11 | 0.74 / 0.54 / 0.28 |
+| conv 4 | 512 | 0.77 ± 0.08 | 0.52 ± 0.09 | 0.29 ± 0.13 | 0.63 / 0.72 / 0.35 (its best) |
+| dense 128 **(best)** | 128 | 0.68 ± 0.05 | 0.63 ± 0.06 | 0.31 ± 0.09 | 0.49 / 0.74 / 0.24 |
+
+The architecture does not explain the gap: with the manuscript's network, at every layer CU is higher (+0.03 to
++0.19) and AS lower (-0.10 to -0.20) than the manuscript's, as with the protocol's network; the best ACU is about the
+same (0.31 against 0.32 for base). The representations stay closer to the clustering of the observations than in the
+thesis: the cause is upstream of the surrogate network (the initial policy and its data, from the protocol's PPO) or in
+the analysis.
+
+Judged consistent with the thesis by the user (2026-12-22): the same orders of magnitude, the same trends with depth;
+the remaining gap is not investigated further. base stays the protocol's surrogate network.

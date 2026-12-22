@@ -22,7 +22,8 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt  # noqa: E402
 
-ANALYSIS = Path('experiments/ultralisk/space_invaders/base/version_0/latent_space_analysis/base/version_0')
+ANALYSIS = Path('experiments/ultralisk/space_invaders/base/version_0/surrogate_policies/base/version_0/'
+                'latent_space_analysis/base/version_0')
 OUTPUT = Path('documentation/figures')
 METRICS = {'clustering_universality': 'CU', 'abstraction_score': 'AS', 'adjusted_clustering_universality': 'ACU'}
 
