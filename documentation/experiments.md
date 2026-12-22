@@ -132,3 +132,16 @@ Surrogate policies trained again, all three with the step cache (2026-12-22, 00:
 
 The surrogate policy 0 of the interrupted run with the former loading had reached 0.1549 (epoch 247, early stopping at
 257): the same loss, in 37 minutes instead of about 3 h 30.
+
+Behavior reconstruction (2026-12-22, 100 whole games each, scored by the game, sampled actions, the same environment
+seeds; about 10 minutes): **1.012 ± 0.016**, target 0.97 ± 0.07: consistent with the manuscript.
+
+| Policy | Return over 100 games | Ratio to the initial policy |
+|---|---|---|
+| initial (checkpoint 48) | 629.7 ± 216.4 | |
+| surrogate 0 | 651.5 ± 219.3 | 1.035 |
+| surrogate 1 | 627.5 ± 216.1 | 0.996 |
+| surrogate 2 | 632.6 ± 216.0 | 1.005 |
+
+Over 100 games the mean return is known within about ± 22 (216 / 10), ± 0.034 of the ratio: the three surrogate
+policies play as the initial policy.
