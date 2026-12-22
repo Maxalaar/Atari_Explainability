@@ -48,9 +48,7 @@ def test_space_invaders_pipeline(tmp_path: Path):
         surrogate.number_surrogate_policies = 2
         surrogate.maximum_epochs = 1
         surrogate.batch_size = 256
-        surrogate.shuffle_buffer_size = 512
         surrogate.validation_fraction = 0.2
-        surrogate.data_loader_number_workers = 2
         evaluation = configuration.surrogate_policy_evaluation_configuration
         evaluation.number_episodes = 2
         evaluation.number_environments = 2

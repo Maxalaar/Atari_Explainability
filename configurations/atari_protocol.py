@@ -143,7 +143,6 @@ def atari_configuration(name: str) -> ExplainabilityExperimentationConfiguration
     surrogate.batch_size = 2048
     surrogate.maximum_epochs = 300
     surrogate.early_stopping_patience = 10
-    surrogate.data_loader_number_workers = 8
 
     # Behavior reconstruction: 100 whole games, scored by the game.
     evaluation = configuration.surrogate_policy_evaluation_configuration

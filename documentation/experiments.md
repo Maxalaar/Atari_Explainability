@@ -92,3 +92,43 @@ On 96 whole games (scored by the game):
 | first training, best (10 M steps) | 541 ± 130 | 576 ± 156 |
 | this training, 39 (about 32 M steps) | 667 ± 222 | 747 ± 173 |
 | this training, 48, the last (40 M steps): the initial policy | 643 ± 226 | 745 ± 221 |
+
+### 2026-12-21, ultralisk, Space Invaders: datasets and surrogate policies, base/version_0
+
+Datasets of the initial policy (checkpoint 48): observations, 1331 episodes, 1 000 443 steps (19 MB on disk: zstd
+compresses the mostly black, repeated frames); renderings, 7 episodes, 5280 steps.
+
+Surrogate policies, three attempts:
+1. Killed by the system, out of memory: 8 data loader workers with a shuffle buffer of 32 768 steps in float32 each
+   (31 GB). Corrected: buffer of 16 384 steps, observations kept in float16 up to the graphics processor, 6 workers.
+2. Stopped at epoch 15 by a SIGTERM, not by an error: started in the background by a Claude Code session, it was
+   stopped when the session closed. Training runs are now started detached (setsid nohup).
+3. Restarted at 19:45, detached. Data loading measured: 20 000 steps per second (48 s per epoch), 6 cores at 100 %,
+   the graphics processor at 1 to 2 %: the decoding of the Parquet files was the bottleneck (4 600 steps per second
+   per core). The validation loss still fell at epoch 80 (0.57 at 9, 0.29 at 49, 0.23 at 79): the cap of 300 epochs
+   rather than the early stopping would end it, about 4 h per surrogate policy.
+
+Data loading replaced (Maxalaar_Explainability, step cache, same day), on this dataset with the protocol's network:
+
+| Loading | Steps per second | Epoch | Memory | Graphics processor memory |
+|---|---|---|---|---|
+| before: Parquet, 6 workers, buffer 16 384 | 19 700 | 51 s | 17.6 GB | 0.5 GB |
+| in the graphics processor (this dataset) | 121 600 | 8.2 s | 6.4 GB (while reading) | 4.7 GB |
+| in the memory (larger datasets) | 100 800 | 9.9 s | 10.6 GB | 0.5 GB |
+| blocks of 1 GB from the disk (very large datasets) | 118 300 | 8.5 s | 7.6 GB | 1.6 GB |
+
+The step cache: 3.9 GB, built in 55 s; 134 grey levels (uint8 palette), every episode's stacks consistent (each frame
+stored once). Values read equal to the Parquet files', bit for bit. The blocks were read from the system's file cache
+(the cache had just been built): from the disk, they need about 480 MB per second of sequential reading.
+
+Surrogate policies trained again, all three with the step cache (2026-12-22, 00:37 to 02:17, 1 h 40 in all; about
+8 s per epoch, the graphics processor at 98 %). Each stopped early (10 epochs without improvement):
+
+| Surrogate policy | Epochs | Best validation loss (epoch) |
+|---|---|---|
+| 0 (seed 0) | 275 | 0.1550 (264) |
+| 1 (seed 1) | 250 | 0.1585 (239) |
+| 2 (seed 2) | 234 | 0.1586 (223) |
+
+The surrogate policy 0 of the interrupted run with the former loading had reached 0.1549 (epoch 247, early stopping at
+257): the same loss, in 37 minutes instead of about 3 h 30.
