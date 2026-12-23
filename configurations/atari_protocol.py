@@ -145,7 +145,9 @@ def atari_configuration(name: str) -> ExplainabilityExperimentationConfiguration
     surrogate.learning_rate = 1e-4
     surrogate.batch_size = 2048
     surrogate.maximum_epochs = 300
-    surrogate.early_stopping_patience = 10
+    # 30 epochs: with 10, the validation loss still fell when the early stopping ended them (Space Invaders,
+    # 2026-12-22: behavior reconstruction 0.87; the user's choice).
+    surrogate.early_stopping_patience = 30
 
     # Behavior reconstruction: 100 whole games, scored by the game.
     evaluation = configuration.surrogate_policy_evaluation_configuration

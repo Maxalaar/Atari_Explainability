@@ -63,7 +63,8 @@ The thesis's settings were not the same from one game to the next; here they are
 - k-means in torch on the GPU (the thesis: cuML), with scikit-learn's k-means++ seeding, 10 restarts and tolerance.
 
 Kept as in the manuscript: 64 x 64 grayscale, 4 frames, frameskip 5, sticky actions 0.05, 3 surrogate policies,
-at least 10^6 steps per dataset, batch 2048, learning rate 1e-4, mean squared error on the logits, 20 000
+at least 10^6 steps per dataset, batch 2048, learning rate 1e-4 (at most 300 epochs, early stopping after 30
+without improvement of the validation loss), mean squared error on the logits, 20 000
 observations, k-means with the Euclidean distance, K from 2 to 20, 3 untrained networks.
 
 ## Runs
@@ -89,3 +90,90 @@ experiments.md). What was learnt:
 - The user then chose one network, the largest of the thesis's, for every policy and every game (2026-12-22): every
   game is trained again with it, Space Invaders included. A Breakout training with the former network was stopped
   after about an hour (in legacy/).
+
+### 2026-12-22, ultralisk, Space Invaders: initial policy, base/version_0
+
+The protocol above, the network of 4 convolutions and dense 512, 256, 128. A first start, at 13:37, was stopped at
+3.0 M steps (13 min) by the system's out-of-memory guard (earlyoom: SIGTERM to the trainer when the available memory
+fell from 11.5 GB to 1.2 GB in a minute): Beyond All Reason games (spring-headless) had started on the machine. Deleted
+and started again at 17:25, nothing beside it: 40 M steps in 2 h 53 (about 3850 steps per second; the training holds
+about 12 GB of memory), no incident.
+
+Training return (one life per episode, rewards x 0.05), against the former network at the same steps: 8.0 M: 4.7
+(7.2); 16 M: 11.8 (11.2); 24 M: 11.3 (9.7); 36 M: 24.8; 40 M: 18.9 (10.3).
+
+On 96 whole games, scored by the game, the last checkpoint (48), the initial policy:
+
+| Actions | Return | Length (steps) |
+|---|---|---|
+| sampled | 751.9 ± 276.6 (175 to 1355) | 802 |
+| most likely | 1052.1 ± 395.7 (300 to 2060) | 1009 |
+
+Better than the former network's (643 ± 226 and 745 ± 221).
+
+Its 30 videos (whole games) in videos/. Datasets (20:25 to 20:35): observations, 1130 episodes, 1 000 442 steps,
+return 842 ± 333 (sampled actions), none truncated (155 MB on disk); renderings, 7 episodes, 5572 steps.
+
+### 2026-12-22, ultralisk, Space Invaders: surrogate policies and behavior reconstruction, base/version_0 (of base/version_0)
+
+Surrogate policies (20:36 to 21:52, 1 h 16; about 12.6 s per epoch, the graphics processor at 98 %), each stopped
+early (10 epochs without improvement):
+
+| Surrogate policy | Epochs | Best validation loss (epoch) | Training loss at the end | Behavior reconstruction |
+|---|---|---|---|---|
+| 0 | 113 | 0.4105 (102) | 0.194 | 0.854 |
+| 1 | 90 | 0.3806 (79) | | 0.845 |
+| 2 | 151 | 0.3538 (140) | 0.155 | 0.901 |
+
+The former network's: 234 to 275 epochs, best validation losses 0.155 to 0.159 (training 0.10).
+
+Behavior reconstruction (21:52 to 21:56, 100 whole games each, sampled actions): **0.867 ± 0.025**, target 0.97 ± 0.07
+(the former network: 1.012 ± 0.016). Initial policy 870 ± 327; surrogate policies 743 ± 309, 735 ± 268, 784 ± 300.
+Over 100 games a ratio is known within about ± 0.04: the three surrogate policies play below the initial policy.
+
+Diagnosis: the surrogate policies fit the initial policy less well (validation loss 2.5 times the former's), not
+because of the logits' scale (similar: entropy of the initial policy's distribution 1.28, former 1.21; variance of
+the centred logits 2.6, former 3.3). Their validation loss still fell slowly when the early stopping ended them
+(noisy, a patience of 10 epochs), and the gap between training and validation is larger (0.19 against 0.41; the
+former: 0.10 against 0.155); the dataset is more varied (155 MB compressed, the former 19 MB, for the same million
+steps: longer and more varied games). The lower the validation loss, the better the reconstruction (0.354: 0.901;
+0.411: 0.854). The latent space analysis is not run until this is settled.
+
+### 2026-12-22/23, ultralisk, Space Invaders: surrogate policies with a patience of 30 epochs, base/version_1 (of base/version_0)
+
+The user's choice after base/version_0's diagnosis: the early stopping's patience from 10 to 30 epochs (in the
+protocol, for every game), nothing else changed. Trained from 23:05 to 01:50 (2 h 45). Started twice at first by
+mistake (two processes writing in version_1 and version_2): both stopped within seconds, their folders deleted, started
+again once.
+
+| Surrogate policy | Epochs | Best validation loss (epoch) | Training loss at the end | Behavior reconstruction |
+|---|---|---|---|---|
+| 0 | 220 | 0.3777 (189) | 0.126 | 0.957 |
+| 1 | 285 | 0.3460 (254) | 0.102 | 0.965 |
+| 2 | 271 | 0.3487 (240) | 0.111 | 0.979 |
+
+Behavior reconstruction (01:50 to 01:53): **0.967 ± 0.009**, target 0.97 ± 0.07: consistent with the manuscript.
+Initial policy 841 over the 100 games; surrogate policies 805, 811, 823. The validation loss fell only a little
+(0.35 to 0.38 against 0.35 to 0.41), the training loss much more (0.10 to 0.13 against 0.16 to 0.19), yet the
+reconstruction rose from 0.87 to 0.97: the mean squared error on held-out logits measures the behavior only roughly.
+
+### 2026-12-23, ultralisk, Space Invaders: latent space analysis, base/version_0 (of surrogate_policies/base/version_1)
+
+01:53 to 02:03 (about 9 min). 20 000 observations, K from 2 to 20, 3 surrogate policies, 3 untrained networks:
+
+| Representation | Dimension | CU | AS | ACU | Silhouette | Manuscript CU / AS / ACU |
+|---|---|---|---|---|---|---|
+| 1 (conv 1) | 15376 | 0.92 ± 0.06 | 0.11 ± 0.07 | 0.03 ± 0.06 | 0.23 ± 0.02 | 0.75 / 0.28 / 0.03 |
+| 2 (conv 2) | 6272 | 0.82 ± 0.10 | 0.26 ± 0.11 | 0.09 ± 0.06 | 0.23 ± 0.02 | 0.81 / 0.45 / 0.25 |
+| 3 (conv 3) | 2304 | 0.81 ± 0.09 | 0.36 ± 0.14 | 0.17 ± 0.09 | 0.20 ± 0.02 | 0.74 / 0.54 / 0.28 |
+| 4 (conv 4) **(best)** | 512 | 0.76 ± 0.08 | 0.44 ± 0.10 | 0.20 ± 0.06 | 0.15 ± 0.01 | 0.63 / 0.72 / 0.35 (its best) |
+| 5 (dense 512) | 512 | 0.63 ± 0.12 | 0.54 ± 0.10 | 0.17 ± 0.10 | 0.14 ± 0.01 | dense 128: 0.49 / 0.74 / 0.24 |
+| 6 (dense 256) | 256 | 0.60 ± 0.12 | 0.59 ± 0.09 | 0.19 ± 0.06 | 0.14 ± 0.01 | |
+| 7 (dense 128) | 128 | 0.41 ± 0.12 | 0.73 ± 0.05 | 0.14 ± 0.09 | 0.12 ± 0.02 | |
+
+Target: representation 4 (conv 4), CU 0.63 ± 0.11, AS 0.73 ± 0.06, ACU 0.35 ± 0.09. The same best layer, the same
+trends with depth (CU falls, AS rises, ACU highest at the last convolution); but CU is higher (+0.02 to +0.17) and AS
+lower (-0.17 to -0.28) at every convolution, and the best ACU is 0.20 instead of 0.35. The gap in AS is larger than
+with the former network (best ACU 0.32 there): the representations stay closer to the clustering of the observations
+than in the thesis. Figures: documentation/figures/space_invaders_by_layer_depth.png and
+space_invaders_by_number_of_clusters.png (AS at the best layer: 0.16 to 0.55 over K, the manuscript's 0.67 to 0.94).
