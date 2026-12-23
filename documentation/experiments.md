@@ -237,3 +237,29 @@ thesis's was trained for 75.4 M steps (4604 iterations of 16 384, 23 h; learning
 and its dataset made from its best checkpoint by evaluation return (checkpoint_score_attribute
 evaluation/env_runners/episode_return_mean); this protocol: 40 M steps, the last checkpoint. A better policy goes
 further in the game, and its states cluster less as the pixels do.
+
+Correction (2026-12-23): the thesis's dataset episodes are whole games, not lives (its initial policy was trained on
+whole games: no use_life_equal_episode in its env_config; its lives last about 386 steps): 957 points per game, not
+per life. Its initial policy: 75.4 M steps (4604 iterations of 16 384, 23.3 h), its training return 17.8 and
+evaluation return 19.8 at the end (scaled, per game), best evaluation 21.1 at iteration 4500 (checkpoint_000089, the
+one its dataset was made from); the network as this protocol's but GroupNorm after each convolution
+(use_layer_normalization_cnn), learning rate 1.5e-4.
+
+### 2026-12-23: the thesis's initial policy played by this repository's pipeline
+
+Its checkpoint_000089 module (4.2 MB, legacy/thesis/space_invaders/initial_policy/) loaded into this repository's
+CnnPPO (the same keys): its logits equal its dataset's within 0.012 (float16). Played by this repository's rollouts in
+this repository's environment (whole games, sampled actions, 16 environments): 56 games, 60 000 steps, **1088 ± 426**
+points, 1090 steps (this run's initial policy: 752 ± 277, 802 steps). Those steps analysed (20 000 drawn uniformly)
+with the thesis's surrogate policies:
+
+| Representation | CU / AS / ACU (ARI obs., untrained) | Same surrogate policies on the thesis's data | on this run's data |
+|---|---|---|---|
+| 1 (conv 1) | 0.81 / 0.25 / 0.06 (0.73, 0.72) | 0.86 / 0.24 / 0.10 | 0.93 / 0.12 / 0.05 |
+| 2 (conv 2) | 0.88 / 0.39 / 0.27 (0.59, 0.59) | 0.84 / 0.42 / 0.27 | 0.88 / 0.26 / 0.14 |
+| 3 (conv 3) | 0.83 / 0.45 / 0.29 (0.51, 0.52) | 0.81 / 0.46 / 0.27 | 0.79 / 0.39 / 0.18 |
+| 4 (conv 4) | 0.67 / 0.64 / 0.31 (0.34, 0.34) | 0.70 / 0.66 / 0.36 | 0.74 / 0.53 / 0.27 |
+| 5 (dense 128) | 0.51 / 0.69 / 0.20 (0.28, 0.29) | 0.50 / 0.71 / 0.21 | 0.56 / 0.54 / 0.10 |
+
+This repository's environment, rollouts and analysis give the thesis's results with the thesis's initial policy: the
+gap comes from the initial policy, which plays about 1.45 times better than this run's (sampled actions).
