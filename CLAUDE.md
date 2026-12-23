@@ -26,8 +26,9 @@ Maxalaar_Explainability, as Beyond_All_Reason_Reinforcement_Learning is Maxalaar
   policies (the largest of the thesis's surrogate networks, 4 convolutions then 512, 256, 128 units, LeakyReLU: the
   user's choice, 2026-12-22, replacing the Nature DQN one; CNN / HIDDEN_LAYERS / ACTIVATION of atari_protocol.py), the
   same PPO (the usual Atari
-  settings rather than the thesis's), a fixed budget of 40 M steps, a constant learning rate of 1e-4, the last
-  checkpoint as the initial policy.
+  settings rather than the thesis's), a fixed budget of 75 M steps, a constant learning rate of 1e-4, the best
+  checkpoint by the evaluation's return as the initial policy (2026-12-23, as the thesis: 40 M steps and the last
+  checkpoint gave a weaker Space Invaders policy, whose representations abstracted less).
 - Rewards for learning: multiplied by a constant per game (REWARD_SCALE_FACTORS, the thesis's), never clipped to
   their sign: the user prefers a scale to a clip (2026-12-21).
 - Never start a real training before the user says so.

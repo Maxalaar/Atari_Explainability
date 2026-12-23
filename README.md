@@ -23,7 +23,7 @@ python ../Maxalaar_Reinforcement_Learning/scripts/install_ray_patch.py
 ## Run, from this folder (example: Space Invaders)
 
 ```bash
-# 1. Initial policy (PPO, 40 M steps), then its videos (30 whole games)
+# 1. Initial policy (PPO, 75 M steps), then its videos (30 whole games)
 python ../Maxalaar_Reinforcement_Learning/scripts/train.py --experimentation_configuration_file configurations/space_invaders.py
 python ../Maxalaar_Reinforcement_Learning/scripts/record_videos.py --experimentation_configuration_file configurations/space_invaders.py
 
@@ -40,7 +40,7 @@ from it:
 
 ```
 base/version_0/
-├── training/                       the initial policy (its last checkpoint)
+├── training/                       the initial policy (its best checkpoint by evaluation)
 ├── videos/                         its videos
 ├── datasets/                       observations/, renderings/
 └── surrogate_policies/<name>/       'base', or a variation of the protocol

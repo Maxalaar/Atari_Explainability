@@ -43,9 +43,10 @@ CNN = [(16, 4, 2), (32, 4, 2), (64, 4, 2), (128, 4, 2)]
 HIDDEN_LAYERS = [512, 256, 128]
 ACTIVATION = nn.LeakyReLU
 
-# Environment steps of the training of the initial policy (one step: frameskip frames), the same in every game: a
-# fixed budget, for the games to be compared.
-TRAINING_STEPS = 40_000_000
+# Environment steps of the training of the initial policy (one step: frameskip frames), the same in every game: the
+# thesis's Space Invaders budget (75.4 M steps); 40 M gave a policy playing about 1.45 times worse than the thesis's,
+# whose representations abstracted less (documentation/experiments.md, 2026-12-23; the user's choice).
+TRAINING_STEPS = 75_000_000
 
 
 def environment_configuration(name: str) -> dict:
@@ -115,10 +116,12 @@ def atari_configuration(name: str) -> ExplainabilityExperimentationConfiguration
     reinforcement_learning.evaluation_num_environment_runners = 1
     reinforcement_learning.evaluation_duration = 10
     reinforcement_learning.checkpoint_frequency = 100
-    reinforcement_learning.number_checkpoint_to_keep = 5
-    # Checkpoints not ranked: the most recent ones are kept, and the initial policy is the last one (the end of the
-    # budget), with no selection step.
-    reinforcement_learning.checkpoint_score_attribute = None
+    # The initial policy: the best checkpoint by the evaluation's return (10 episodes every 100 iterations, the
+    # training's environment), as in the thesis (the user's choice, 2026-12-23: the last one was a mistake); the 10
+    # best kept. Each checkpoint (every 100 iterations) has the evaluation of its own iteration.
+    reinforcement_learning.number_checkpoint_to_keep = 10
+    reinforcement_learning.checkpoint_score_attribute = 'evaluation/env_runners/episode_return_mean'
+    reinforcement_learning.checkpoint_score_order = 'max'
     reinforcement_learning.stopping_criterion = {'env_runners/num_env_steps_sampled_lifetime': TRAINING_STEPS}
 
     # Videos of the initial policy (the library's scripts/record_videos.py): whole games, the game's rendering.

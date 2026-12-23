@@ -42,7 +42,8 @@ The thesis's settings were not the same from one game to the next; here they are
   4): its 6b, 7b, 8b are this repository's 5, 6, 7.
 - The same PPO in every game, with the usual Atari settings (CleanRL's ppo_atari) but more environments: 64
   environments (16 processes x 4) x 128 steps, 4 epochs of minibatches of 512, a constant learning rate of 1e-4, a
-  fixed budget of 40 M steps in every game, the last checkpoint as the initial policy, clip 0.1, entropy 0.01, value
+  fixed budget of 75 M steps in every game (the thesis's Space Invaders: 75.4 M), the best checkpoint by the
+  evaluation's return as the initial policy (as the thesis; 40 M and the last checkpoint until 2026-12-23), clip 0.1, entropy 0.01, value
   loss coefficient 0.5, gradient norm 0.5, no KL penalty, the network above (actor and critic sharing its
   convolutions). The thesis
   used RLlib's Atari example (learning rate 1.5e-4, 10 epochs, KL coefficient 0.5, gradient clip 100) with a
@@ -263,3 +264,11 @@ with the thesis's surrogate policies:
 
 This repository's environment, rollouts and analysis give the thesis's results with the thesis's initial policy: the
 gap comes from the initial policy, which plays about 1.45 times better than this run's (sampled actions).
+
+### 2026-12-23: the protocol's initial policy, 75 M steps and the best checkpoint
+
+The user's choice after the tests above: a budget of 75 M steps (the thesis's Space Invaders) and the best checkpoint
+by the evaluation's return as the initial policy (as the thesis; the last checkpoint was a mistake), the 10 best kept;
+regular checkpoints analysed one by one (the metrics over training) left for later. Space Invaders: base/version_0
+(40 M steps) continued to 75 M in base/version_1 (configurations/space_invaders.py: from the weights of its checkpoint
+48, the optimizer's state not restored, 35 M more steps); version_0 and its results kept.
