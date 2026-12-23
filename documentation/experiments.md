@@ -177,3 +177,63 @@ lower (-0.17 to -0.28) at every convolution, and the best ACU is 0.20 instead of
 with the former network (best ACU 0.32 there): the representations stay closer to the clustering of the observations
 than in the thesis. Figures: documentation/figures/space_invaders_by_layer_depth.png and
 space_invaders_by_number_of_clusters.png (AS at the best layer: 0.16 to 0.55 over K, the manuscript's 0.67 to 0.94).
+
+### 2026-12-23: the latent space analysis against the thesis's code (Clustering_Agent_Latent_Space)
+
+Read side by side (executables/latent_space_analysis.py, utilities/latent_space_analysis/latent_space_analysis_result.py,
+utilities/clustering/k_means.py, lightning_repertory/): the same CU, AS (maximum per surrogate policy, then mean) and
+ACU, the same ARI, the same untrained networks (the surrogate's architecture, PyTorch's initialization, 3 seeds; the
+thesis's deepcopy and hooks give the right activations), an equivalent k-means (cuML, k-means++, 10 restarts, 300
+iterations, tolerance 1e-4), the action baseline on the action distribution inputs, sampled actions in the dataset
+(explore True). Two differences:
+- the analysed observations: the thesis's ParquetIterableDataset shuffled its files (one per episode, one life each
+  in Space Invaders) and took the first 20 000 rows: whole episodes, a few dozen; here 20 000 steps drawn uniformly
+  from every episode;
+- the observation baseline: fitted on the first 10 000 observations then assigned to the 20 000; here fitted on the
+  20 000.
+
+Both tried on this run's data and surrogate policies (surrogate_policies/base/version_1; the thesis's sampling took 20
+of its whole games), means over K from 2 to 20:
+
+| Variant | Representation 2: CU / AS / ACU | 4 | 6 |
+|---|---|---|---|
+| this repository | 0.82 / 0.26 / 0.09 | 0.75 / 0.44 / 0.20 | 0.60 / 0.59 / 0.19 |
+| observation baseline fitted on 10 000 | 0.82 / 0.25 / 0.08 | 0.75 / 0.44 / 0.20 | 0.60 / 0.58 / 0.19 |
+| whole episodes | 0.82 / 0.29 / 0.11 | 0.73 / 0.48 / 0.21 | 0.61 / 0.59 / 0.20 |
+| both, as the thesis | 0.82 / 0.29 / 0.11 | 0.73 / 0.50 / 0.23 | 0.61 / 0.59 / 0.20 |
+
+At most +0.06 of AS, against a gap of 0.28 at conv 4 (manuscript: 0.63 / 0.72 / 0.35): the analysis does not explain
+the gap. The ARI with the baselines at conv 4: observations 0.51, untrained networks 0.49, actions 0.02. The thesis's
+analysed dataset was also another one: regenerated for the manuscript (configurations/experimentation/manuscrit/), about
+60 000 steps of one-life episodes, from its initial policy, with surrogate policies trained before on another dataset
+(and validated on their training data). The thesis's datasets and checkpoints are not on ultralisk.
+
+### 2026-12-23: this repository's analysis on the thesis's Space Invaders models and data
+
+Downloaded from the thesis's machine (PO-8PYNHX3, Clustering_Agent_Latent_Space/experiments/, 292 MB, into legacy/thesis/
+space_invaders/, not versioned): its three surrogate policies (atari/space_invaders/surrogate_policy/base, 4
+convolutions and dense 128, 200 epochs on another dataset of 1.16 M steps), the dataset its final analysis used
+(manuscrit/space_invaders/.../trajectory: 60 one-life episodes, 57 425 steps) and that analysis's results
+(final/space_invaders/latent_space_analysis, without its k-means models). The surrogate policies loaded into this
+repository's SurrogatePolicy (the same layers, model.* renamed network.*); mean squared error to the dataset's logits
+0.59 to 0.63.
+
+| Representation | Thesis's results: CU / AS / ACU (ARI obs., untrained) | This code, the thesis's sampling | This code, uniform sampling | The thesis's surrogate policies on this run's data |
+|---|---|---|---|---|
+| 1 (conv 1) | 0.75 / 0.28 / 0.03 (0.66, 0.69) | 0.75 / 0.28 / 0.03 (0.69, 0.67) | 0.86 / 0.24 / 0.10 | 0.93 / 0.12 / 0.05 (0.85, 0.83) |
+| 2 (conv 2) | 0.81 / 0.45 / 0.25 (0.49, 0.53) | 0.87 / 0.44 / 0.31 (0.48, 0.55) | 0.84 / 0.42 / 0.27 | 0.88 / 0.26 / 0.14 (0.71, 0.71) |
+| 3 (conv 3) | 0.74 / 0.54 / 0.28 (0.40, 0.45) | 0.79 / 0.48 / 0.27 (0.42, 0.50) | 0.81 / 0.46 / 0.27 | 0.79 / 0.39 / 0.18 (0.57, 0.58) |
+| 4 (conv 4) | 0.63 / 0.73 / 0.35 (0.27, 0.26) | 0.66 / 0.68 / 0.34 (0.29, 0.32) | 0.70 / 0.66 / 0.36 | 0.74 / 0.53 / 0.27 (0.43, 0.40) |
+| 5 (dense 128) | 0.49 / 0.75 / 0.24 (0.25, 0.22) | 0.49 / 0.73 / 0.22 (0.25, 0.26) | 0.50 / 0.71 / 0.21 | 0.56 / 0.54 / 0.10 (0.44, 0.40) |
+
+This repository's analysis gives the thesis's results on the thesis's models and data (within the k-means' and the
+untrained networks' randomness): the analysis is right, the gap is in what is analysed. On this run's data, the
+thesis's surrogate policies fall from AS 0.68 to 0.53 at conv 4 (this run's own surrogate policies: 0.44): the data
+make most of the gap, the surrogate policies the rest.
+
+The data differ by the initial policy: the thesis's scores about 957 points per life in its dataset (sampled actions;
+lives of 957 steps on average), about 2900 per game of 3 lives; this run's 842 per whole game (885 steps). The
+thesis's was trained for 75.4 M steps (4604 iterations of 16 384, 23 h; learning rate 1.5e-4, minibatches of 2048)
+and its dataset made from its best checkpoint by evaluation return (checkpoint_score_attribute
+evaluation/env_runners/episode_return_mean); this protocol: 40 M steps, the last checkpoint. A better policy goes
+further in the game, and its states cluster less as the pixels do.
