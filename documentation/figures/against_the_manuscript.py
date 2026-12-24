@@ -180,7 +180,9 @@ def annotate_maximum(axis, x, y) -> None:
 def by_layer_depth(game: str, summary: dict) -> None:
     manuscript = MANUSCRIPT[game]
     layers = manuscript['layers']
-    numbers = sorted(int(number) for number in summary['representations'])
+    # The layers; the deep latent space (all of them side by side, 'deep'), if analysed, as a dashed line.
+    numbers = sorted(int(number) for number in summary['representations'] if number.isdigit())
+    deep = summary['representations'].get('deep')
     depths = range(1, max(len(layers), len(numbers)) + 1)
     figure, axes = plt.subplots(3, 1, figsize=(7, 8), sharex=True)
     for axis, (metric, short) in zip(axes, METRICS.items(), strict=True):
@@ -189,6 +191,12 @@ def by_layer_depth(game: str, summary: dict) -> None:
         line(axis, range(1, len(layers) + 1), theirs, MANUSCRIPT_COLOR,
              f'Manuscript ({manuscript_network(manuscript)})')
         line(axis, numbers, ours, REPRODUCTION_COLOR, f'This reproduction ({REPRODUCTION_NETWORK})')
+        if deep is not None:
+            axis.axhline(deep[metric]['mean'], color=REPRODUCTION_COLOR, linewidth=1.5, linestyle='--',
+                         label='This reproduction, deep latent space (every layer, each of the same weight)')
+            if short == 'ACU':
+                axis.annotate(f"deep {deep[metric]['mean']:.2f}", (max(depths), deep[metric]['mean']),
+                              textcoords='offset points', xytext=(0, 5), ha='right', color=TEXT_PRIMARY, fontsize=9)
         style(axis, f'{short}, mean over K', (-0.2, 1) if short == 'ACU' else (0, 1))
         if short == 'ACU':
             annotate_maximum(axis, numbers, ours)
@@ -208,7 +216,10 @@ def by_layer_depth(game: str, summary: dict) -> None:
 def by_number_of_clusters(game: str, summary: dict, analysis: Path) -> None:
     manuscript = MANUSCRIPT[game]
     manuscript_best = manuscript['best']
-    best = int(summary['best_representation'])
+    # The best layer (the deep latent space is in the figure by layer depth).
+    best = max((number for number in summary['representations'] if number.isdigit()),
+               key=lambda number: summary['representations'][number]['adjusted_clustering_universality']['mean'])
+    best = int(best)
     curves = json.loads((analysis / f'representation_{best}' / 'summary.json').read_text())
     figure, axes = plt.subplots(3, 1, figsize=(7, 8), sharex=True)
     for axis, (metric, short) in zip(axes, METRICS.items(), strict=True):

@@ -178,4 +178,7 @@ def atari_configuration(name: str) -> ExplainabilityExperimentationConfiguration
     analysis.numbers_clusters = list(range(2, 21))
     analysis.numbers_clusters_with_images = [2, 3, 4, 5, 6, 8, 10]
     analysis.number_images_per_cluster = 10
+    # The deep latent space too (every layer side by side, each of the same weight; the user's choice, 2026-12-24):
+    # whether concepts spread over several layers cluster better than in the best one.
+    analysis.deep_latent_space = True
     return configuration

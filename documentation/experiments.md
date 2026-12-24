@@ -413,3 +413,22 @@ Invaders, the three surrogate policies agree (CU 0.99 at K = 2), and the cluster
 separates the start of a game (full walls of bricks, scores 3 to 86) from its end (walls dug through, scores 148 to
 229). Cause of the gap with the manuscript not established (the initial policy, the 3 M steps of data, the network
 trained longer?). Figures: documentation/figures/breakout_*.
+
+### 2026-12-24, ultralisk, Space Invaders and Breakout: the deep latent space (latent_space_analysis/base/version_1)
+
+The analysis again (21:06 to 22:32, both games, no failure), with the deep latent space: the 7 representations side by
+side (25 360 dimensions), each divided by the square root of its total variance over the 20 000 observations (for each
+network, the untrained ones too), so that each weighs 1/7 of the distances. The 7 layers give again version_0's
+values to the second decimal (the analysis is deterministic). Mean over K = 2 to 20 (CU / AS / ACU):
+
+| Game | Best layer | Deep latent space |
+|---|---|---|
+| Space Invaders | dense 512: 0.64 / 0.73 / **0.37** | 0.79 / 0.51 / 0.30 |
+| Breakout | conv 2: 0.74 / 0.92 / **0.66** | 0.74 / 0.84 / 0.58 |
+
+The deep latent space is not better than the best layer: in between the layers, its clusters more universal (Space
+Invaders: CU 0.79) but less abstract, drawn towards the observations and the untrained networks by the first layers
+(Space Invaders, adjusted Rand index with the observations 0.45, against 0.26 for dense 512 and 0.71 for conv 2;
+Breakout, 0.14 against 0.05 to 0.08 for its layers). The same weight for every layer gives the first ones, close to
+the pixels, as much say as the abstract ones. Figures (documentation/figures/*_by_layer_depth): the deep latent space
+as a dashed line.
