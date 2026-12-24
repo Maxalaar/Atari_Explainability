@@ -432,3 +432,16 @@ Invaders: CU 0.79) but less abstract, drawn towards the observations and the unt
 Breakout, 0.14 against 0.05 to 0.08 for its layers). The same weight for every layer gives the first ones, close to
 the pixels, as much say as the abstract ones. Figures (documentation/figures/*_by_layer_depth): the deep latent space
 as a dashed line.
+The deep latent space of the dense layers only (the user's proposal: the convolutions keep too much of the input's
+structure; 2026-12-25, 00:39 to 00:46, latent_space_analysis/dense_layers/version_0, a script outside the protocol:
+representations [5, 6, 7], 896 dimensions, each layer of the same weight):
+
+| Game | Best layer | Deep latent space, dense layers |
+|---|---|---|
+| Space Invaders | dense 512: 0.64 / 0.73 / **0.37** | 0.53 / 0.79 / 0.32 |
+| Breakout | dense 512 (of the dense layers): 0.56 / 0.95 / **0.51** | 0.47 / 0.83 / 0.29 |
+
+Not better either: the abstraction of the dense layers kept (Space Invaders AS 0.79), but the clusters less universal
+than in dense 512 (CU 0.53), the weakest layer (dense 128: ACU 0.14 and 0.17) pulling the whole down. With or without
+the convolutions, the concatenation gives something between its layers, never above the best: the concepts shared by
+the surrogate policies are found in one layer, not spread over several.
