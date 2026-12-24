@@ -113,12 +113,16 @@ def atari_configuration(name: str) -> ExplainabilityExperimentationConfiguration
     reinforcement_learning.number_learners = 0
     reinforcement_learning.number_gpus_per_learner = 1
     reinforcement_learning.evaluation_interval = 100
-    reinforcement_learning.evaluation_num_environment_runners = 1
-    reinforcement_learning.evaluation_duration = 10
+    # 50 episodes on 2 runners (about 13 s every 100 iterations, +6 %): 10 were too few to pick the best checkpoint
+    # (Space Invaders, base/version_1: 4 to 33 from one evaluation to the next; the user's choice, 2026-12-23).
+    reinforcement_learning.evaluation_num_environment_runners = 2
+    reinforcement_learning.evaluation_duration = 50
     reinforcement_learning.checkpoint_frequency = 100
-    # The initial policy: the best checkpoint by the evaluation's return (10 episodes every 100 iterations, the
+    # The initial policy: the best checkpoint by the evaluation's return (50 episodes every 100 iterations, the
     # training's environment), as in the thesis (the user's choice, 2026-12-23: the last one was a mistake); the 10
-    # best kept. Each checkpoint (every 100 iterations) has the evaluation of its own iteration.
+    # best kept (since Maxalaar_Reinforcement_Learning's report_checkpoint_score, 2026-12-23: before, Tune did not
+    # find the nested score and kept the 10 last). Each checkpoint (every 100 iterations) has the evaluation of its
+    # own iteration.
     reinforcement_learning.number_checkpoint_to_keep = 10
     reinforcement_learning.checkpoint_score_attribute = 'evaluation/env_runners/episode_return_mean'
     reinforcement_learning.checkpoint_score_order = 'max'
@@ -131,7 +135,9 @@ def atari_configuration(name: str) -> ExplainabilityExperimentationConfiguration
 
     # Trajectory datasets of the initial policy, on whole games.
     dataset = configuration.trajectory_dataset_configuration
-    dataset.number_steps = 1_000_000
+    # 3 M steps (1 M until 2026-12-23): Space Invaders' policy of 75 M steps, harder to imitate, was reconstructed at
+    # 0.76 only from 1 M (the surrogate policies overfitted); the user's choice.
+    dataset.number_steps = 3_000_000
     dataset.number_environments = 16
     dataset.environment_configuration_overrides = WHOLE_GAME
     renderings = configuration.rendering_dataset_configuration
@@ -147,10 +153,14 @@ def atari_configuration(name: str) -> ExplainabilityExperimentationConfiguration
     surrogate.activation_function_class = ACTIVATION
     surrogate.learning_rate = 1e-4
     surrogate.batch_size = 2048
-    surrogate.maximum_epochs = 300
-    # 30 epochs: with 10, the validation loss still fell when the early stopping ended them (Space Invaders,
-    # 2026-12-22: behavior reconstruction 0.87; the user's choice).
-    surrogate.early_stopping_patience = 30
+    # Blocks of half the graphics processor's free memory (0.8, the library's default, until 2026-12-23): with 3 M
+    # steps (12.4 GB, read in blocks), a block of 5 GB left too little room for the network on 8 GB (out of memory).
+    surrogate.data_device_memory_fraction = 0.5
+    # At most 500 epochs, early stopping after 50 (300 and 30 until 2026-12-23: two of three surrogate policies of
+    # Space Invaders' 75 M steps policy still improved at 300); 30 had replaced 10, with which the validation loss
+    # still fell when the early stopping ended them (2026-12-22: behavior reconstruction 0.87). The user's choices.
+    surrogate.maximum_epochs = 500
+    surrogate.early_stopping_patience = 50
 
     # Behavior reconstruction: 100 whole games, scored by the game.
     evaluation = configuration.surrogate_policy_evaluation_configuration

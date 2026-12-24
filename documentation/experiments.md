@@ -64,8 +64,8 @@ The thesis's settings were not the same from one game to the next; here they are
 - k-means in torch on the GPU (the thesis: cuML), with scikit-learn's k-means++ seeding, 10 restarts and tolerance.
 
 Kept as in the manuscript: 64 x 64 grayscale, 4 frames, frameskip 5, sticky actions 0.05, 3 surrogate policies,
-at least 10^6 steps per dataset, batch 2048, learning rate 1e-4 (at most 300 epochs, early stopping after 30
-without improvement of the validation loss), mean squared error on the logits, 20 000
+at least 10^6 steps per dataset (3 M since 2026-12-23), batch 2048, learning rate 1e-4 (at most 500 epochs, early
+stopping after 50 without improvement of the validation loss), mean squared error on the logits, 20 000
 observations, k-means with the Euclidean distance, K from 2 to 20, 3 untrained networks.
 
 ## Runs
@@ -272,3 +272,84 @@ by the evaluation's return as the initial policy (as the thesis; the last checkp
 regular checkpoints analysed one by one (the metrics over training) left for later. Space Invaders: base/version_0
 (40 M steps) continued to 75 M in base/version_1 (configurations/space_invaders.py: from the weights of its checkpoint
 48, the optimizer's state not restored, 35 M more steps); version_0 and its results kept.
+
+### 2026-12-23, ultralisk, Space Invaders: initial policy, base/version_1 (base/version_0 continued to 75 M steps)
+
+10:41 to 13:17 (155 min, 35.0 M steps, 4259 iterations, about 3760 steps/s), no failure. Training return (scaled, per
+life) 43.6 near the end against about 18 at the end of version_0. The evaluation (10 episodes every 100 iterations)
+went from 4 to 33 from one evaluation to the next: best 32.7 at iteration 3300.
+
+Incident: Tune kept the 10 last checkpoints (iterations 3400 to 4259), not the 10 best; iteration 3300's was deleted.
+Tune looks checkpoint_score_attribute up at the top level of the result, unflattened, and silently orders by time
+when it is missing; the score is nested there (evaluation → env_runners → episode_return_mean). Fixed in
+Maxalaar_Reinforcement_Learning (report_checkpoint_score: the score copied to the top level of each result; a test
+trains CartPole and checks the kept checkpoints). The protocol's evaluation raised to 50 episodes on 2 runners (the
+user's choice: 10 were too few to pick the best checkpoint).
+
+The three best kept checkpoints by the evaluation, on 96 whole games (16 environments, seed 1):
+
+| Checkpoint (iteration) | Evaluation (10 episodes) | Sampled actions | Most likely actions |
+|---|---|---|---|
+| 36 (3700) | 25.6 | 1242 ± 590 | 1399 ± 607 |
+| 38 (3900) | 19.7 | 1205 ± 595 | 1416 ± 643 |
+| 40 (4100) | 17.9 | 1311 ± 643 | 1548 ± 620 |
+
+Within the noise of one another (standard error about 60): the protocol's rule kept, checkpoint 36 (the best by the
+evaluation) is the initial policy. It plays 1.65 times better than version_0's (752 ± 277) and above the thesis's in
+this pipeline (1088 ± 426).
+
+Its 30 videos (whole games, most likely actions) in videos/ (13:34 to 13:35). Datasets (13:35 to 13:46): observations,
+835 episodes, 1 000 296 steps, return 1188 ± 579 (sampled actions), none truncated (154 MB on disk); renderings,
+5 episodes, 6940 steps.
+
+### 2026-12-23, ultralisk, Space Invaders: surrogate policies, base/version_0 (of base/version_1), 1 M steps
+
+13:47 to 16:18 (2 h 31). Epochs 300 (the maximum), 151 and 257; best validation losses 0.988, 1.106 and 1.034
+(version_0's initial policy: 0.378, 0.346, 0.349). Behavior reconstruction (100 whole games): **0.763 ± 0.043**
+(0.762, 0.815, 0.710; initial policy 1207 ± 525, surrogate policies 920, 985, 858), far from the target 0.97: stopped
+before the analysis. The policy is harder to imitate: the validation loss relative to the logits' variance (the loss
+of predicting their mean) 0.27 against version_0's 0.13 (the logits' scale explains little: variance 3.5 against 2.7),
+the training loss about 0.25 against 1.0 in validation (overfitting); its games are longer (1198 steps against 885),
+1 M steps hold 835 of them against 1130. The user's choice: datasets of 3 M steps, at most 500 epochs, early stopping
+after 50 (the protocol, every game); the 1 M steps dataset replaced.
+
+Datasets of 3 M steps (17:00 to 17:18): observations, 2536 episodes, 3 000 940 steps, return 1159 ± 572 (sampled
+actions), none truncated (459 MB on disk). Surrogate policies: the first launch (17:18) stopped out of the graphics
+processor's memory at its first batch: the steps (12.4 GB) read in blocks of 80 % of its free memory (5 GB) left too
+little room for the network on 8 GB; relaunched (17:25) with blocks of 50 % (3.1 GB,
+data_device_memory_fraction = 0.5 in the protocol), about 40 s an epoch.
+The relaunch stopped at its 22nd epoch, out of the graphics processor's memory again: the freed block stayed in
+PyTorch's cache in pieces where the next, larger block (2.86 GB) did not fit (3.09 GB reserved but unallocated).
+Fixed in Maxalaar_Explainability (step_batches: the cache emptied between two blocks); relaunched at 17:40.
+
+### 2026-12-23/24, ultralisk, Space Invaders: surrogate policies, base/version_1 (of base/version_1), 3 M steps
+
+17:40 to 01:34 (7 h 54, about 40 s an epoch). Epochs 182, 280 and 255 (early stopping after 50); best validation
+losses 0.659, 0.643 and 0.645 (1 M steps: 0.988, 1.106, 1.034), training losses about 0.23; relative to the
+logits' variance about 0.18 (1 M steps: 0.27; version_0's policy: 0.13).
+Behavior reconstruction (100 whole games, 01:34 to 01:39): **0.899 ± 0.079** (1.005, 0.816, 0.877; initial policy
+1226, surrogate policies 1232, 1000, 1075), against 0.763 from 1 M steps. Below the target 0.97, but by about the
+noise of the measure (a ratio of two means over 100 games returning about 1200 ± 500: about ± 0.06 for each
+surrogate policy); the best validation loss does not order them (surrogate policy 0, the highest, reconstructs best).
+The analysis run to see the latent space.
+
+### 2026-12-24, ultralisk, Space Invaders: latent space analysis, base/version_0 (of surrogate_policies/base/version_1, of base/version_1)
+
+01:39 to 01:49. 20 000 observations, K from 2 to 20, 3 surrogate policies, 3 untrained networks:
+
+| Representation | Dimension | CU | AS | ACU | Silhouette | Manuscript CU / AS / ACU |
+|---|---|---|---|---|---|---|
+| 1 (conv 1) | 15376 | 0.85 ± 0.10 | 0.16 ± 0.07 | 0.01 ± 0.09 | 0.19 ± 0.02 | 0.75 / 0.28 / 0.03 |
+| 2 (conv 2) | 6272 | 0.88 ± 0.08 | 0.23 ± 0.08 | 0.11 ± 0.08 | 0.18 ± 0.02 | 0.81 / 0.45 / 0.25 |
+| 3 (conv 3) | 2304 | 0.77 ± 0.10 | 0.40 ± 0.09 | 0.17 ± 0.05 | 0.15 ± 0.01 | 0.74 / 0.54 / 0.28 |
+| 4 (conv 4) | 512 | 0.68 ± 0.10 | 0.65 ± 0.04 | 0.33 ± 0.09 | 0.11 ± 0.01 | 0.63 / 0.72 / 0.35 (its best) |
+| 5 (dense 512) **(best)** | 512 | 0.64 ± 0.10 | 0.73 ± 0.05 | 0.37 ± 0.10 | 0.09 ± 0.01 | dense 128: 0.49 / 0.74 / 0.24 |
+| 6 (dense 256) | 256 | 0.55 ± 0.10 | 0.80 ± 0.03 | 0.35 ± 0.09 | 0.09 ± 0.01 | |
+| 7 (dense 128) | 128 | 0.34 ± 0.13 | 0.80 ± 0.07 | 0.14 ± 0.18 | 0.11 ± 0.13 | |
+
+The manuscript's results found again: at conv 4, CU 0.68 / AS 0.65 / ACU 0.33 against 0.63 / 0.73 / 0.35 (within
+one standard deviation over K); the best ACU 0.37 at the first dense layer (the thesis's Space Invaders network had
+one dense layer of 128 after conv 4: its 0.24). AS still a little lower in the first convolutions (-0.05 to -0.22).
+Against version_0 (40 M steps, 752 points a game): AS at conv 4 0.65 instead of 0.44, best ACU 0.37 instead of 0.20:
+the policy that plays better abstracts more (as the thesis's own policy in this pipeline, 1088 points: AS 0.64 at
+conv 4). Figures regenerated (documentation/figures/space_invaders_*).
