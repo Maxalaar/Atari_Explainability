@@ -68,6 +68,16 @@ at least 10^6 steps per dataset (3 M since 2026-12-23), batch 2048, learning rat
 stopping after 50 without improvement of the validation loss), mean squared error on the logits, 20 000
 observations, k-means with the Euclidean distance, K from 2 to 20, 3 untrained networks.
 
+## Later (the user's ideas, 2026-12-24)
+
+- The metrics over the training of the surrogate policies: does the adjusted clustering universality rise as they
+  train? A checkpoint every 10 epochs (the protocol, from Mario Bros; Maxalaar_Explainability's
+  scripts/analyse_latent_space_over_training.py analyses each).
+- The deep latent space: every representation concatenated and analysed as one, in case concepts form across layers
+  rather than in one. The representations' dimensions differ (conv 1: 15 376, dense 128: 128): each must be weighted
+  (same total variance, or reduced to the same dimension) or the largest dominates the Euclidean k-means. After the
+  analyses of Space Invaders and Breakout.
+
 ## Runs
 
 Add each run here: date, machine, game, what was run, and its results against the targets.
@@ -353,3 +363,53 @@ one dense layer of 128 after conv 4: its 0.24). AS still a little lower in the f
 Against version_0 (40 M steps, 752 points a game): AS at conv 4 0.65 instead of 0.44, best ACU 0.37 instead of 0.20:
 the policy that plays better abstracts more (as the thesis's own policy in this pipeline, 1088 points: AS 0.64 at
 conv 4). Figures regenerated (documentation/figures/space_invaders_*).
+
+### 2026-12-24, ultralisk, Breakout: initial policy, base/version_0
+
+01:50 to 07:22 (5 h 30, 75.0 M steps, 9129 iterations, about 3790 steps/s), no failure. Evaluation (50 episodes, one
+life each, rewards scaled by 0.05) from 0.02 to 1.78 at its best, iteration 9000 (checkpoint_000089: the initial
+policy); the 10 best checkpoints kept (report_checkpoint_score works). Episode lengths far from any limit (training:
+about 250 steps on average, at most 986; whole games below: at most 1761 of the 13 000 allowed). On 96 whole games
+(sampled actions): **162 ± 116** points (19 to 391), 1209 steps. The most likely actions not scored: their games
+reached the 13 000 steps (the ball no longer served) and the scoring script, which keeps every observation, was killed
+by earlyoom at 26.5 GB (a script outside the pipeline; no training was running).
+Videos (07:27 to 07:37, most likely actions): 18 of the 30 asked, no error in their log (probably games where the
+ball is no longer served, which RLlib's 10 minutes' timeout ends; not checked). Datasets (07:37 to 08:06):
+observations, 2534 episodes, 3 001 073 steps, return 146 ± 110 (sampled actions), 1 truncated at 13 000 steps
+(239 MB on disk); renderings, 5 episodes, 5639 steps.
+Surrogate policies (08:08 to 11:04): surrogate policy 0 done (269 epochs, best validation loss 0.527 at epoch 234),
+then out of the graphics processor's memory when surrogate policy 1 read its first block: Lightning validates (and
+stops early) before the iteration of a block goes past its last batch, so the block of surrogate policy 0 stayed in
+PyTorch's cache, unreleased (3.4 GB reserved but unallocated; an Electron application also held 0.2 GB). Fixed in
+Maxalaar_Explainability (the cache emptied before each block, and the training's objects freed between two surrogate
+policies); surrogate policies 1 and 2 trained again in the same version (11:25; --indexes 1 2, with the periodic
+checkpoints the protocol now asks for; surrogate policy 0 has none).
+Surrogate policies 1 and 2 (11:25 to 18:33, no failure): surrogate policy 1, about 305 epochs, best validation loss
+0.516 at epoch 255; surrogate policy 2, about 277 epochs, 0.503 at epoch 227. Periodic checkpoints (every 10 epochs):
+about 7 MB each, 207 MB for surrogate policy 1.
+Behavior reconstruction (18:35 to 18:41, 100 whole games): **1.095 ± 0.061** (1.141, 1.009, 1.136; the thesis's
+0.83): the surrogate policies 161, 142 and 160 points a game against 141 for the initial policy. Above 1 within the
+noise: the returns' standard deviation (about 110 points) gives a standard error of about 8 % on each mean.
+
+### 2026-12-24, ultralisk, Breakout: latent space analysis, base/version_0 (of surrogate_policies/base/version_0)
+
+18:42 to 19:10, no failure. Mean over K = 2 to 20 (manuscript, then this reproduction):
+
+| Representation | CU | AS | ACU |
+|---|---|---|---|
+| conv 1 | 0.85 / 0.83 | 0.15 / 0.16 | 0.00 / -0.00 |
+| conv 2 | 0.73 / 0.74 | 0.28 / **0.92** | 0.01 / **0.66** |
+| conv 3 | 0.57 / 0.71 | 0.44 / 0.94 | 0.01 / 0.66 |
+| conv 4 | 0.50 / 0.63 | 0.76 / 0.96 | 0.27 / 0.59 |
+| dense 512 | 0.59 / 0.56 | 0.82 / 0.95 | **0.41** / 0.51 |
+| dense 256 | 0.50 / 0.39 | 0.79 / 0.85 | 0.29 / 0.24 |
+| dense 128 | 0.51 / 0.54 | 0.76 / 0.63 | 0.27 / 0.17 |
+
+CU found again; the abstraction rises from conv 2 instead of conv 4: best ACU 0.66 at conv 2 (the manuscript's 0.41 at
+dense 512), above it from conv 2 to dense 512, below it after. At conv 2 the clusters are nearly independent of the
+observations' and the untrained networks' (adjusted Rand index about 0.07 each at K = 5; the manuscript's AS 0.28
+means about 0.7). Not a bug of the pipeline, as far as checked: the same code found the manuscript's results for Space
+Invaders, the three surrogate policies agree (CU 0.99 at K = 2), and the clusters mean something: at K = 2, conv 2
+separates the start of a game (full walls of bricks, scores 3 to 86) from its end (walls dug through, scores 148 to
+229). Cause of the gap with the manuscript not established (the initial policy, the 3 M steps of data, the network
+trained longer?). Figures: documentation/figures/breakout_*.

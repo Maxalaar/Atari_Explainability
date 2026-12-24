@@ -161,6 +161,10 @@ def atari_configuration(name: str) -> ExplainabilityExperimentationConfiguration
     # still fell when the early stopping ended them (2026-12-22: behavior reconstruction 0.87). The user's choices.
     surrogate.maximum_epochs = 500
     surrogate.early_stopping_patience = 50
+    # A checkpoint every 10 epochs, all kept (about 0.5 GB a game), for the metrics over the training of the surrogate
+    # policies (Maxalaar_Explainability's scripts/analyse_latent_space_over_training.py; the user's choice, 2026-12-24:
+    # whether the adjusted clustering universality rises with the training).
+    surrogate.checkpoint_every_number_epochs = 10
 
     # Behavior reconstruction: 100 whole games, scored by the game.
     evaluation = configuration.surrogate_policy_evaluation_configuration
