@@ -445,3 +445,13 @@ Not better either: the abstraction of the dense layers kept (Space Invaders AS 0
 than in dense 512 (CU 0.53), the weakest layer (dense 128: ACU 0.14 and 0.17) pulling the whole down. With or without
 the convolutions, the concatenation gives something between its layers, never above the best: the concepts shared by
 the surrogate policies are found in one layer, not spread over several.
+
+### 2026-12-25, ultralisk, Mario Bros: initial policy, base/version_0
+
+First run (00:48 to 01:58) stopped after 15.1 M steps (1833 iterations), training return rising (0 to about 1.4,
+scaled): at 01:54 the Wi-Fi changed access point, and Ray, though asked to bind to 127.0.0.1 (ray_bind_to_localhost),
+was on the network interface's address (Ray 2.54 turns 127.0.0.1 into it unless its clusters are disabled): its
+controller (GCS) lost its raylet and the training ended. No earlyoom kill. Fixed in Maxalaar_Reinforcement_Learning
+(644f6f3: the clusters disabled, Ray's processes on 127.0.0.1 only; a test). The run set aside
+(legacy/mario_bros_interrupted_2026-12-25/), the training started again from scratch at 03:21 (only 127.0.0.1 in
+Ray's logs).
