@@ -455,3 +455,17 @@ controller (GCS) lost its raylet and the training ended. No earlyoom kill. Fixed
 (644f6f3: the clusters disabled, Ray's processes on 127.0.0.1 only; a test). The run set aside
 (legacy/mario_bros_interrupted_2026-12-25/), the training started again from scratch at 03:21 (only 127.0.0.1 in
 Ray's logs).
+Second run (03:21 to 08:45, 5 h 23, 75.0 M steps, 9128 iterations), no failure, Ray on 127.0.0.1 only. Evaluation
+(50 episodes, one life each, rewards scaled by 0.001) at its best 3.49 at iteration 7900 (checkpoint_000078: the
+initial policy); episodes at most 1627 steps. Videos (08:50 to 08:52): 30 of 30. Datasets (08:52 to 09:23):
+observations, 2342 episodes, 3 000 478 steps, return **17 863 ± 4094** (whole games, sampled actions), none truncated
+(611 MB on disk); renderings, 5 episodes, 6390 steps. Surrogate policies from 09:23 (periodic checkpoints for the
+three). Their loss (mean squared error on the action distribution inputs) about 50 times Breakout's at the start (42,
+then 24 in the first epoch): the initial policy's 18 logits spread much more (variance 35 a logit, against 8 for
+Breakout and 4 for Space Invaders); compare the share of the variance explained, not the loss.
+Surrogate policies, first run (09:23 to 10:46): out of the graphics processor's memory at the 120th epoch of surrogate
+policy 0 (validation loss then 1.25, 96 % of the logits' variance explained), loading a data block: 3.5 GB reserved
+but unallocated, pinned by small allocations carved out of the freed block (emptying the cache cannot give such
+segments back; reproduced in a few lines). Fixed in Maxalaar_Explainability (12372a4: the allocator in expandable
+segments, which passes the same sequence); the run set aside (legacy/mario_bros_surrogate_policies_out_of_memory_
+2026-12-25/), the three surrogate policies trained again from 10:48.
