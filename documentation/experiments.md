@@ -469,3 +469,51 @@ but unallocated, pinned by small allocations carved out of the freed block (empt
 segments back; reproduced in a few lines). Fixed in Maxalaar_Explainability (12372a4: the allocator in expandable
 segments, which passes the same sequence); the run set aside (legacy/mario_bros_surrogate_policies_out_of_memory_
 2026-12-25/), the three surrogate policies trained again from 10:48.
+Surrogate policies, second run (10:48 to 2026-12-26 04:55, 18 h, no failure): each to the 500 epochs' limit (the
+validation loss still falling slowly; early stopping never reached): best validation loss 0.885, 0.879 and 0.866
+(epochs 494, 477, 492; 97.4 to 97.5 % of the logits' variance explained); 50 periodic checkpoints each (1.1 GB in all).
+Behavior reconstruction (09:32 to 09:37, 100 whole games): **0.977 ± 0.022** (0.951, 1.005, 0.975): the surrogate
+policies 17 256, 18 232 and 17 688 points a game against 18 144 for the initial policy.
+
+### 2026-12-26, ultralisk, Mario Bros: latent space analysis, base/version_0 (of surrogate_policies/base/version_0)
+
+09:37 to 10:18, no failure, with the deep latent space. Mean over K = 2 to 20 (manuscript, then this reproduction):
+
+| Representation | CU | AS | ACU |
+|---|---|---|---|
+| conv 1 | 0.62 / 0.70 | 0.44 / 0.32 | 0.06 / 0.01 |
+| conv 2 | 0.68 / 0.74 | 0.54 / 0.44 | 0.22 / 0.18 |
+| conv 3 | 0.62 / 0.72 | 0.62 / 0.54 | **0.24** / 0.25 |
+| conv 4 | 0.55 / 0.71 | 0.66 / 0.53 | 0.21 / 0.24 |
+| dense 512 | 0.48 / 0.58 | 0.71 / 0.66 | 0.19 / 0.23 |
+| dense 256 | 0.40 / 0.49 | 0.83 / 0.76 | 0.23 / **0.26** |
+| dense 128 | 0.37 / 0.55 | 0.68 / 0.52 | 0.05 / 0.07 |
+| deep latent space | – / 0.72 | – / 0.57 | – / **0.29** |
+
+The manuscript's ACU found again layer by layer (within 0.04): CU higher everywhere, AS a little lower. The deep
+latent space is for once the best (0.29 against 0.26), by less than the spread over K (± 0.10). Figures:
+documentation/figures/mario_bros_*.
+
+### 2026-12-26, ultralisk, Mario Bros: the metrics over the training of the surrogate policies
+
+10:18 to 12:33 (scripts/analyse_latent_space_over_training.py, from a script outside the protocol: the periodic
+checkpoints of epochs 50, 100, ..., 500, without the deep latent space; latent_space_analysis/base_over_training/).
+ACU (mean over K) by epoch:
+
+| Epoch | conv 1 | conv 2 | conv 3 | conv 4 | dense 512 | dense 256 | dense 128 |
+|---|---|---|---|---|---|---|---|
+| 50 | 0.02 | 0.17 | 0.23 | 0.20 | 0.18 | 0.15 | 0.02 |
+| 100 | 0.03 | 0.18 | 0.23 | 0.20 | 0.18 | 0.17 | 0.04 |
+| 150 | 0.06 | 0.18 | 0.25 | 0.23 | 0.18 | 0.19 | 0.05 |
+| 200 | 0.07 | 0.19 | 0.26 | 0.24 | 0.18 | 0.21 | 0.05 |
+| 250 | 0.07 | 0.17 | 0.26 | 0.23 | 0.21 | 0.22 | 0.07 |
+| 300 | 0.06 | 0.21 | 0.25 | 0.24 | 0.20 | 0.22 | 0.07 |
+| 350 | 0.04 | 0.20 | 0.25 | 0.24 | 0.21 | 0.23 | 0.06 |
+| 400 | 0.08 | 0.19 | 0.25 | 0.23 | 0.22 | 0.24 | 0.07 |
+| 450 | 0.01 | 0.16 | 0.26 | 0.23 | 0.23 | 0.25 | 0.07 |
+| 500 | 0.02 | 0.18 | 0.26 | 0.23 | 0.21 | 0.25 | 0.06 |
+
+The ACU rises with the training, in the dense layers above all: dense 256 from 0.15 to 0.25 (still rising at
+epoch 450), dense 512 from 0.18 to about 0.22; the convolutions' settled from epoch 150 (conv 3 0.23 to 0.26). The
+best layer of each epoch is conv 3 (0.23 to 0.26), overtaken at the end by dense 256 (0.25, and 0.26 for the best
+checkpoints). Epoch 500 agrees with the analysis of the best checkpoints (epochs 477 to 494) to 0.01.
