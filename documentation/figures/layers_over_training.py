@@ -35,6 +35,7 @@ def plot(game: str, summary: dict, highlighted: str) -> None:
                     key=int)
     figure, axis = plt.subplots(figsize=(7.5, 4.2))
     labels = []
+    span = x[-1] - x[0]
     for number in layers:
         values = [summary[epoch]['representations'][number][METRIC] for epoch in epochs]
         main = number == highlighted
@@ -51,11 +52,11 @@ def plot(game: str, summary: dict, highlighted: str) -> None:
         labels[index][1] = max(labels[index][1], labels[index - 1][1] + 0.018)
     for value, position, number, main in labels:
         axis.annotate(f'{REPRODUCTION_LAYERS[int(number) - 1]}' + (f'  {value:.2f}' if main else ''),
-                      (x[-1], value), xytext=(x[-1] + 0.25 * x[0], position), va='center', ha='left',
+                      (x[-1], value), xytext=(x[-1] + 0.03 * span, position), va='center', ha='left',
                       color=TEXT_PRIMARY if main else TEXT_SECONDARY, fontsize=9 if main else 8,
                       fontweight='bold' if main else 'normal')
-    axis.set_xlim(0, x[-1] + 2.2 * x[0])
-    axis.set_xticks(x)
+    axis.set_xlim(x[0] - 0.03 * span, x[-1] + 0.22 * span)
+    axis.set_xticks(sorted({epoch for epoch in x if epoch % 50 == 0} | {x[0], x[-1]}))
     axis.set_ylim(-0.05, 0.4)
     axis.set_xlabel('Epoch of the surrogate policies', color=TEXT_PRIMARY)
     axis.set_ylabel('ACU, mean over K', color=TEXT_PRIMARY)

@@ -57,8 +57,9 @@ def plot(game: str, points: list[tuple[int, str, float]]) -> None:
     low, high = min(values), max(values)
     margin = max(0.05, (high - low) * 0.4)
     axis.set_ylim(max(-0.2, low - margin), min(1, high + margin))
-    axis.set_xlim(0, epochs[-1] + epochs[0])
-    axis.set_xticks(epochs)
+    span = epochs[-1] - epochs[0]
+    axis.set_xlim(epochs[0] - 0.04 * span, epochs[-1] + 0.1 * span)
+    axis.set_xticks(sorted({epoch for epoch in epochs if epoch % 50 == 0} | {epochs[0], epochs[-1]}))
     axis.set_xlabel('Epoch of the surrogate policies', color=TEXT_PRIMARY)
     axis.set_ylabel('ACU of the best layer,\nmean over K', color=TEXT_PRIMARY)
     axis.grid(True, axis='y', color=GRID, linewidth=0.8)
