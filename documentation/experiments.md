@@ -515,5 +515,7 @@ ACU (mean over K) by epoch:
 
 The ACU rises with the training, in the dense layers above all: dense 256 from 0.15 to 0.25 (still rising at
 epoch 450), dense 512 from 0.18 to about 0.22; the convolutions' settled from epoch 150 (conv 3 0.23 to 0.26). The
-best layer of each epoch is conv 3 (0.23 to 0.26), overtaken at the end by dense 256 (0.25, and 0.26 for the best
-checkpoints). Epoch 500 agrees with the analysis of the best checkpoints (epochs 477 to 494) to 0.01.
+best layer of each epoch is conv 3 (0.23 at epoch 50, 0.26 from epoch 200, 0.25 between 300 and 400; figure
+documentation/figures/mario_bros_best_layer_over_training: a rise of 0.04, small beside the spread over K, ± 0.10);
+dense 256 comes close at the end (0.25), and is the best of the best checkpoints (0.26 against 0.25 for conv 3).
+Epoch 500 agrees with the analysis of the best checkpoints (epochs 477 to 494) to 0.01.
