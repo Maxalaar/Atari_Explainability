@@ -32,5 +32,9 @@ Maxalaar_Explainability, as Beyond_All_Reason_Reinforcement_Learning is Maxalaar
 - Rewards for learning: multiplied by a constant per game (REWARD_SCALE_FACTORS, the thesis's), never clipped to
   their sign: the user prefers a scale to a clip (2026-12-21).
 - Never start a real training before the user says so.
+- Layout (2026-12-27): documentation/ holds the notes (experiments.md, hypotheses.md, an index in README.md) and the
+  figures they cite, in documentation/figures/<game>/<figure>.{pdf,png}, versioned (small; the only trace of the
+  results in git); the scripts that draw them in scripts/figures/ (run from the root); results in experiments/, never
+  versioned. A figure's PDF is saved without its creation date, so that drawing it again changes nothing.
 - legacy/ (beside experiments/, not versioned; 2026-12-22): the runs of the former protocol (Nature DQN network), set
   aside, with their figures and the experiments.md of then.

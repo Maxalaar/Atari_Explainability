@@ -8,8 +8,8 @@ Computed once (the graphics processor if there is one) on the first observations
 latent_space_analysis/base_over_training/representation_similarity.json.
 
 Run from the repository's root:
-    python documentation/figures/representation_similarity_over_training.py <game>
-It writes documentation/figures/<game>_representation_similarity_over_training.{pdf,png} and prints, for each layer,
+    python scripts/figures/representation_similarity_over_training.py <game>
+It writes documentation/figures/<game>/representation_similarity_over_training.{pdf,png} and prints, for each layer,
 the first epoch from which its CKA with the final representation stays at or above 0.9.
 """
 
@@ -142,7 +142,7 @@ def plot(game: str, result: dict) -> None:
     axis.set_title(f'{MANUSCRIPT[game]["title"]}: each layer\'s representation against its final one '
                    f'(light: first layers, dark: last)', color=TEXT_PRIMARY, fontsize=10)
     figure.tight_layout()
-    save(figure, f'{game}_representation_similarity_over_training')
+    save(figure, f'{game}/representation_similarity_over_training')
 
 
 if __name__ == '__main__':

@@ -8,8 +8,8 @@ over the surrogate policies; computed once (the graphics processor if there is o
 latent_space_analysis/base_over_training/imitation_against_acu.json.
 
 Run from the repository's root, after Maxalaar_Explainability's scripts/analyse_latent_space_over_training.py:
-    python documentation/figures/imitation_against_acu.py <game> [layer number ...]
-The layers are by default conv 3, dense 512 and dense 256. It writes documentation/figures/<game>_imitation_against_acu
+    python scripts/figures/imitation_against_acu.py <game> [layer number ...]
+The layers are by default conv 3, dense 512 and dense 256. It writes documentation/figures/<game>/imitation_against_acu
 .{pdf,png} and prints, for each layer, the Pearson correlation of its ACU with the imitation (its error's logarithm) and
 with the epoch, from epoch 10 on.
 """
@@ -110,7 +110,7 @@ def plot(game: str, result: dict, layers: list[str]) -> None:
     axis.set_title(f'{MANUSCRIPT[game]["title"]}: ACU against the imitation quality, epochs 10 to {epochs[-1]}',
                    color=TEXT_PRIMARY, fontsize=11)
     figure.tight_layout()
-    save(figure, f'{game}_imitation_against_acu')
+    save(figure, f'{game}/imitation_against_acu')
 
 
 if __name__ == '__main__':

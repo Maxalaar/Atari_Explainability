@@ -186,8 +186,8 @@ Target: representation 4 (conv 4), CU 0.63 ± 0.11, AS 0.73 ± 0.06, ACU 0.35 ±
 trends with depth (CU falls, AS rises, ACU highest at the last convolution); but CU is higher (+0.02 to +0.17) and AS
 lower (-0.17 to -0.28) at every convolution, and the best ACU is 0.20 instead of 0.35. The gap in AS is larger than
 with the former network (best ACU 0.32 there): the representations stay closer to the clustering of the observations
-than in the thesis. Figures: documentation/figures/space_invaders_by_layer_depth.png and
-space_invaders_by_number_of_clusters.png (AS at the best layer: 0.16 to 0.55 over K, the manuscript's 0.67 to 0.94).
+than in the thesis. Figures: documentation/figures/space_invaders/by_layer_depth.png and
+space_invaders/by_number_of_clusters.png (AS at the best layer: 0.16 to 0.55 over K, the manuscript's 0.67 to 0.94).
 
 ### 2026-12-23: the latent space analysis against the thesis's code (Clustering_Agent_Latent_Space)
 
@@ -362,7 +362,7 @@ one standard deviation over K); the best ACU 0.37 at the first dense layer (the 
 one dense layer of 128 after conv 4: its 0.24). AS still a little lower in the first convolutions (-0.05 to -0.22).
 Against version_0 (40 M steps, 752 points a game): AS at conv 4 0.65 instead of 0.44, best ACU 0.37 instead of 0.20:
 the policy that plays better abstracts more (as the thesis's own policy in this pipeline, 1088 points: AS 0.64 at
-conv 4). Figures regenerated (documentation/figures/space_invaders_*).
+conv 4). Figures regenerated (documentation/figures/space_invaders/).
 
 ### 2026-12-24, ultralisk, Breakout: initial policy, base/version_0
 
@@ -412,7 +412,7 @@ means about 0.7). Not a bug of the pipeline, as far as checked: the same code fo
 Invaders, the three surrogate policies agree (CU 0.99 at K = 2), and the clusters mean something: at K = 2, conv 2
 separates the start of a game (full walls of bricks, scores 3 to 86) from its end (walls dug through, scores 148 to
 229). Cause of the gap with the manuscript not established (the initial policy, the 3 M steps of data, the network
-trained longer?). Figures: documentation/figures/breakout_*.
+trained longer?). Figures: documentation/figures/breakout/.
 
 ### 2026-12-24, ultralisk, Space Invaders and Breakout: the deep latent space (latent_space_analysis/base/version_1)
 
@@ -430,7 +430,7 @@ The deep latent space is not better than the best layer: in between the layers, 
 Invaders: CU 0.79) but less abstract, drawn towards the observations and the untrained networks by the first layers
 (Space Invaders, adjusted Rand index with the observations 0.45, against 0.26 for dense 512 and 0.71 for conv 2;
 Breakout, 0.14 against 0.05 to 0.08 for its layers). The same weight for every layer gives the first ones, close to
-the pixels, as much say as the abstract ones. Figures (documentation/figures/*_by_layer_depth): the deep latent space
+the pixels, as much say as the abstract ones. Figures (documentation/figures/*/by_layer_depth): the deep latent space
 as a dashed line.
 The deep latent space of the dense layers only (the user's proposal: the convolutions keep too much of the input's
 structure; 2026-12-25, 00:39 to 00:46, latent_space_analysis/dense_layers/version_0, a script outside the protocol:
@@ -492,7 +492,7 @@ policies 17 256, 18 232 and 17 688 points a game against 18 144 for the initial 
 
 The manuscript's ACU found again layer by layer (within 0.04): CU higher everywhere, AS a little lower. The deep
 latent space is for once the best (0.29 against 0.26), by less than the spread over K (± 0.10). Figures:
-documentation/figures/mario_bros_*.
+documentation/figures/mario_bros/.
 
 ### 2026-12-26, ultralisk, Mario Bros: the metrics over the training of the surrogate policies
 
@@ -516,7 +516,7 @@ ACU (mean over K) by epoch:
 The ACU rises with the training, in the dense layers above all: dense 256 from 0.15 to 0.25 (still rising at
 epoch 450), dense 512 from 0.18 to about 0.22; the convolutions' settled from epoch 150 (conv 3 0.23 to 0.26). The
 best layer of each epoch is conv 3 (0.23 at epoch 50, 0.26 from epoch 200, 0.25 between 300 and 400; figure
-documentation/figures/mario_bros_best_layer_over_training: a rise of 0.04, small beside the spread over K, ± 0.10);
+documentation/figures/mario_bros/best_layer_over_training: a rise of 0.04, small beside the spread over K, ± 0.10);
 dense 256 comes close at the end (0.25), and is the best of the best checkpoints (0.26 against 0.25 for conv 3).
 Epoch 500 agrees with the analysis of the best checkpoints (epochs 477 to 494) to 0.01.
 
@@ -540,10 +540,10 @@ architecture. Most of it comes in the first 10 epochs (conv 3: 0.18 of its 0.26;
 surrogate policies explain 77 % of the logits' variance, the rest slowly; dense 256 dips to 0.15 at epoch 50, then
 rises to 0.25. Its AS goes from 0.56 to 0.74 in the first 10 epochs, then hardly moves (0.76 at epoch 500); its CU
 (0.37, 0.44 at epoch 10, 0.40 at epoch 50, 0.49 at epoch 500) makes the later rise. Figures:
-documentation/figures/mario_bros_layers_over_training (CU, AS and ACU of every layer) and
-mario_bros_best_layer_over_training.
+documentation/figures/mario_bros/layers_over_training (CU, AS and ACU of every layer) and
+mario_bros/best_layer_over_training.
 By number of clusters (the user's hypothesis, 2026-12-27: the coarse partitions, small K, settle first, the fine ones
-later; documentation/figures/mario_bros_number_of_clusters_over_training, dense 256, ACU for each K and epoch, and
+later; documentation/figures/mario_bros/number_of_clusters_over_training, dense 256, ACU for each K and epoch, and
 ..._cu for the CU): the reverse. From K = 5 to 20 the ACU is at about 0.20 from epoch 10 on and hardly moves (0.15
 to 0.25 at epoch 10, 0.18 to 0.27 at epoch 500). The small K settle late and by jumps: K = 2 from -0.29 (epoch 50; the
 three surrogate policies split the observations in two differently, CU 0.27) to 0.29 at epoch 100 and 0.44 at
@@ -551,14 +551,14 @@ epoch 500 (CU 0.72); K = 3 at about 0.12 until epoch 350, then 0.33 at 400 and 0
 epochs 50 to 150, 0.27 at 500. The late rise of the mean ACU of dense 256 comes from these: the fine distinctions
 shared early, the main split of the observations shared late (three surrogate policies only: the jumps' timing may
 not be general).
-Against the imitation quality (2026-12-27; documentation/figures/mario_bros_imitation_against_acu, hypotheses.md 4b):
+Against the imitation quality (2026-12-27; documentation/figures/mario_bros/imitation_against_acu, hypotheses.md 4b):
 the share of the logits' variance explained, on 20 validation episodes, mean over the three surrogate policies:
 -0.34 at the initialization, 0.79 at epoch 10, 0.94 at 50, 0.97 from 200 (0.973 at 500). Pearson correlation of the
 ACU with -log10 of the unexplained share, then with the epoch (epochs 10 to 500): conv 3 0.95 / 0.78, conv 4 0.83 /
 0.81, dense 512 0.91 / 0.89, dense 256 0.70 / 0.96. The convolutions' ACU follows the imitation; dense 256's goes on
 rising after it (0.21 to 0.25 from epoch 200 to 500, the unexplained share 0.030 to 0.027).
 The layers' representations against their final ones (2026-12-27; hypotheses.md 6; documentation/figures/
-mario_bros_representation_similarity_over_training): linear CKA between each checkpoint's representation and epoch
+mario_bros/representation_similarity_over_training): linear CKA between each checkpoint's representation and epoch
 500's, 3 000 validation observations, mean over the three surrogate policies. At epoch 0: conv 1 0.995, conv 2 0.975,
 conv 3 0.905, conv 4 0.741, dense 512 0.716, dense 256 0.486, dense 128 0.175; at epoch 10: 0.999 to 0.810; above
 0.99 from epochs 0, 10, 40, 150, 200, 250 and 300 (conv 1 to dense 128): the layers settle from the bottom up.
@@ -639,5 +639,5 @@ floor, second floor, ground) and column, the POW block intact or not, the enemie
 
 Provisional: dense 256's clusters are weakly universal (ACU 0.27) and 12 clusters is many to name by hand.
 
-Figures: documentation/figures/breakout_transition_graph.png, space_invaders_transition_graph.png,
-mario_bros_transition_graph.png (copies of each run's transition_graph.png).
+Figures: documentation/figures/breakout/transition_graph.png, space_invaders/transition_graph.png,
+mario_bros/transition_graph.png (copies of each run's transition_graph.png).

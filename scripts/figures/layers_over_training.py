@@ -2,8 +2,8 @@
 (by default the best of the analysis of the best checkpoints), the others in grey behind it.
 
 Run from the repository's root, after Maxalaar_Explainability's scripts/analyse_latent_space_over_training.py:
-    python documentation/figures/layers_over_training.py <game> [highlighted layer number]
-It writes documentation/figures/<game>_layers_over_training.{pdf,png}.
+    python scripts/figures/layers_over_training.py <game> [highlighted layer number]
+It writes documentation/figures/<game>/layers_over_training.{pdf,png}.
 """
 
 import json
@@ -82,7 +82,7 @@ def plot(game: str, summary: dict, highlighted: str) -> None:
                     f'policies\n(highlighted: {REPRODUCTION_LAYERS[int(highlighted) - 1]}, the best layer by ACU)',
                     color=TEXT_PRIMARY, fontsize=11)
     figure.tight_layout()
-    save(figure, f'{game}_layers_over_training')
+    save(figure, f'{game}/layers_over_training')
 
 
 if __name__ == '__main__':

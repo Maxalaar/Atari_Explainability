@@ -2,10 +2,10 @@
 in rows, epochs in columns): whether the coarse partitions (small K) or the fine ones (large K) settle first.
 
 Run from the repository's root, after Maxalaar_Explainability's scripts/analyse_latent_space_over_training.py:
-    python documentation/figures/number_of_clusters_over_training.py <game> [layer number] [metric]
+    python scripts/figures/number_of_clusters_over_training.py <game> [layer number] [metric]
 The layer is by default the best of the analysis of the best checkpoints; the metric, by default
 adjusted_clustering_universality (or clustering_universality, abstraction_score). It writes
-documentation/figures/<game>_number_of_clusters_over_training.{pdf,png} (with the metric's short name after
+documentation/figures/<game>/number_of_clusters_over_training.{pdf,png} (with the metric's short name after
 "training_" when it is not the ACU).
 """
 
@@ -69,7 +69,7 @@ def plot(game: str, layer: str, metric: str, epochs: list[int], numbers: list[in
                    f'clusters over the training of the surrogate policies', color=TEXT_PRIMARY, fontsize=10)
     figure.tight_layout()
     suffix = '' if metric == 'adjusted_clustering_universality' else f'_{short.lower()}'
-    save(figure, f'{game}_number_of_clusters_over_training{suffix}')
+    save(figure, f'{game}/number_of_clusters_over_training{suffix}')
 
 
 if __name__ == '__main__':

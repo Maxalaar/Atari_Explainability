@@ -2,9 +2,9 @@
 the best representation's ACU evolves over their training, and which layer it is.
 
 Run from the repository's root, after Maxalaar_Explainability's scripts/analyse_latent_space_over_training.py:
-    python documentation/figures/best_layer_over_training.py <game> [over training folder]
+    python scripts/figures/best_layer_over_training.py <game> [over training folder]
 The folder is by default latent_space_analysis/base_over_training/ of the configuration's last surrogate policies. It
-writes documentation/figures/<game>_best_layer_over_training.{pdf,png}. The best layer of an epoch: the highest mean
+writes documentation/figures/<game>/best_layer_over_training.{pdf,png}. The best layer of an epoch: the highest mean
 ACU over K among the layers (the deep latent space, if analysed, left out).
 """
 
@@ -72,7 +72,7 @@ def plot(game: str, points: list[tuple[int, str, float]]) -> None:
     axis.set_title(f'{MANUSCRIPT[game]["title"]}: the best layer\'s ACU over the training of the surrogate policies',
                    color=TEXT_PRIMARY, fontsize=11)
     figure.tight_layout()
-    save(figure, f'{game}_best_layer_over_training')
+    save(figure, f'{game}/best_layer_over_training')
 
 
 if __name__ == '__main__':

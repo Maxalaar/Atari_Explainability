@@ -2,10 +2,10 @@
 and latent_space_curves_by_metric) beside this reproduction's, on the same axes.
 
 Run from the repository's root:
-    python documentation/figures/against_the_manuscript.py <game> [latent space analysis folder]
+    python scripts/figures/against_the_manuscript.py <game> [latent space analysis folder]
 <game> names its configuration (configurations/<game>.py: breakout, mario_bros, ms_pacman, pong, space_invaders,
 surround); the analysis is by default the configuration's last one (its last surrogate policies of 'base'). It writes
-documentation/figures/<game>_by_layer_depth.{pdf,png} and <game>_by_number_of_clusters.{pdf,png}.
+documentation/figures/<game>/by_layer_depth.{pdf,png} and <game>/by_number_of_clusters.{pdf,png}.
 
 The manuscript's values are copied from its figures' sources
 (../../Latex/Explainability_Reinforcement_Learning_Manuscript/figures/experiments/latent_space_curves_by_*.tex).
@@ -210,7 +210,7 @@ def by_layer_depth(game: str, summary: dict) -> None:
     figure.suptitle(f'{manuscript["title"]}: CU, AS and ACU averaged over K = 2 to 20, by layer depth',
                     color=TEXT_PRIMARY)
     figure.tight_layout()
-    save(figure, f'{game}_by_layer_depth')
+    save(figure, f'{game}/by_layer_depth')
 
 
 def by_number_of_clusters(game: str, summary: dict, analysis: Path) -> None:
@@ -233,12 +233,16 @@ def by_number_of_clusters(game: str, summary: dict, analysis: Path) -> None:
     axes[0].legend(frameon=False, loc='lower right', labelcolor=TEXT_PRIMARY, fontsize=9)
     figure.suptitle(f'{manuscript["title"]}, best layer by mean ACU: CU, AS and ACU against K', color=TEXT_PRIMARY)
     figure.tight_layout()
-    save(figure, f'{game}_by_number_of_clusters')
+    save(figure, f'{game}/by_number_of_clusters')
 
 
 def save(figure, name: str) -> None:
+    """documentation/figures/<name>.pdf and .png; name: '<game>/<figure>'."""
+    (OUTPUT / name).parent.mkdir(parents=True, exist_ok=True)
     for extension in ('pdf', 'png'):
-        figure.savefig(OUTPUT / f'{name}.{extension}', dpi=160)
+        # Without the PDF's creation date: a figure drawn again from the same results is then the same file.
+        metadata = {'CreationDate': None} if extension == 'pdf' else None
+        figure.savefig(OUTPUT / f'{name}.{extension}', dpi=160, metadata=metadata)
     plt.close(figure)
 
 

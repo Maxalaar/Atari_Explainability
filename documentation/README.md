@@ -1,0 +1,32 @@
+# Documentation
+
+The notebook of the reproduction: what was run, what came out, what it means.
+
+| File | What it holds |
+|---|---|
+| `experiments.md` | Every run, in order: date, machine, game, settings, results against the manuscript's targets. |
+| `hypotheses.md` | The hypotheses discussed, how each was tested, the verdict, what is left to test. |
+| `figures/<game>/` | The figures these two files cite, one folder per game (`breakout`, `mario_bros`, `space_invaders`). |
+
+The figures by name, in each game's folder:
+
+| Figure | What it shows | Made by |
+|---|---|---|
+| `by_layer_depth`, `by_number_of_clusters` | CU, AS and ACU by layer and by K, against the manuscript's | `scripts/figures/against_the_manuscript.py` |
+| `best_layer_over_training` | the best layer's ACU over the training of the surrogate policies | `scripts/figures/best_layer_over_training.py` |
+| `layers_over_training` | each layer's CU, AS and ACU over the training | `scripts/figures/layers_over_training.py` |
+| `number_of_clusters_over_training` (`_cu`) | one layer's ACU (CU) for each K and each epoch | `scripts/figures/number_of_clusters_over_training.py` |
+| `imitation_against_acu` | each layer's ACU against the imitation quality | `scripts/figures/imitation_against_acu.py` |
+| `representation_similarity_over_training` | each layer's linear CKA with its final representation | `scripts/figures/representation_similarity_over_training.py` |
+| `transition_graph` | the agent's transitions between named clusters | Maxalaar_Explainability's `scripts/plot_cluster_dynamics.py` (copied from the run's folder) |
+
+Run the scripts from the repository's root (`python scripts/figures/<script>.py <game>`); each reads the results in
+`experiments/` and writes here.
+
+## What is versioned
+
+- Versioned: the code (`configurations/`, `scripts/`, `tests/`), these notes, and the figures they cite (small, a few
+  megabytes): the only trace of the results in the repository, since the results themselves are not.
+- Not versioned (`.gitignore`): `experiments/` (datasets, checkpoints, analyses: tens of gigabytes per game) and
+  `legacy/`. A figure is drawn again from them with its script; the results themselves are kept on the machine (or,
+  for a publication, archived elsewhere, as the thesis's on Zenodo).

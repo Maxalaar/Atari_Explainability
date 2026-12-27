@@ -71,8 +71,8 @@ training's seeds).
 - The best layer's ACU hardly moves after epoch 30 (conv 3, 0.22 to 0.26): on the best layer alone the hypothesis
   is not convincing.
 
-Figures: documentation/figures/mario_bros_layers_over_training (CU, AS and ACU of every layer),
-mario_bros_best_layer_over_training.
+Figures: documentation/figures/mario_bros/layers_over_training (CU, AS and ACU of every layer),
+mario_bros/best_layer_over_training.
 
 ### 4b. The ACU follows the imitation quality rather than the time
 
@@ -80,8 +80,8 @@ The reformulation of 4 (2026-12-27): the ACU would rise with how well the surrog
 policy, not with the number of epochs; a fast rise then a plateau would then only mirror the imitation's (77 % of the
 logits' variance explained at epoch 10, 94 % at 50, 97 % from 200). Tested on Mario Bros: the imitation quality of
 every analysed checkpoint (the share of the variance explained on 20 validation episodes, 23 554 steps, mean over the
-three surrogate policies) against each layer's ACU (figure documentation/figures/mario_bros_imitation_against_acu;
-documentation/figures/imitation_against_acu.py). Pearson correlation of the ACU, epochs 10 to 500 (14 points):
+three surrogate policies) against each layer's ACU (figure documentation/figures/mario_bros/imitation_against_acu;
+scripts/figures/imitation_against_acu.py). Pearson correlation of the ACU, epochs 10 to 500 (14 points):
 
 | Layer | With the imitation (-log10 of the unexplained share) | With the epoch |
 |---|---|---|
@@ -109,7 +109,7 @@ policy's initialization, epochs/epoch_-1.ckpt, beside the periodic checkpoints);
 hardly moves. The small K settle late and by jumps: K = 2 from -0.29 at epoch 50 (each surrogate policy splits the
 observations in two its own way, CU 0.27) to 0.29 at epoch 100 and 0.44 at 500; K = 3 about 0.12 until epoch 350, then
 0.33 and 0.45. The late rise of dense 256's mean ACU comes from these: the fine distinctions are shared early, the
-main split of the observations late (figure documentation/figures/mario_bros_number_of_clusters_over_training).
+main split of the observations late (figure documentation/figures/mario_bros/number_of_clusters_over_training).
 To test: whether the jumps come back in other games and with other seeds (three surrogate policies only: their timing
 may be chance); numbers of clusters beyond 20.
 
@@ -131,8 +131,8 @@ representation, not the representation itself.
 
 The direct test (2026-12-27): how close each layer's representation is to its final one, linear CKA between a
 checkpoint's and epoch 500's on 3 000 validation observations, mean over the three surrogate policies (figure
-documentation/figures/mario_bros_representation_similarity_over_training;
-documentation/figures/representation_similarity_over_training.py). The first epoch from which it stays above a
+documentation/figures/mario_bros/representation_similarity_over_training;
+scripts/figures/representation_similarity_over_training.py). The first epoch from which it stays above a
 threshold:
 
 | Threshold | conv 1 | conv 2 | conv 3 | conv 4 | dense 512 | dense 256 | dense 128 |
