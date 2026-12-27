@@ -20,6 +20,12 @@ The figures by name, in each game's folder:
 | `representation_similarity_over_training` | each layer's linear CKA with its final representation | `scripts/figures/representation_similarity_over_training.py` |
 | `transition_graph` | the agent's transitions between named clusters | Maxalaar_Explainability's `scripts/plot_cluster_dynamics.py` (copied from the run's folder) |
 
+Across the games, in `figures/` itself:
+
+| Figure | What it shows | Made by |
+|---|---|---|
+| `memory_prediction` | the accuracy of predicting the next cluster against the memory (0 to 4), one line per game | `scripts/figures/memory_prediction.py` |
+
 Run the scripts from the repository's root (`python scripts/figures/<script>.py <game>`); each reads the results in
 `experiments/` and writes here.
 

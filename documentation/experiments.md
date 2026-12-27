@@ -641,3 +641,29 @@ Provisional: dense 256's clusters are weakly universal (ACU 0.27) and 12 cluster
 
 Figures: documentation/figures/breakout/transition_graph.png, space_invaders/transition_graph.png,
 mario_bros/transition_graph.png (copies of each run's transition_graph.png).
+
+### 2026-12-27, ultralisk, Breakout, Space Invaders and Mario Bros: memory prediction (in each game's cluster dynamics above)
+
+Does knowing the clusters visited before help to predict the next one? Each game's sequences of visits (repetitions
+merged, the episode's start and end as markers: the same sequences as the transition graphs), split by whole episodes,
+80 % to learn and 20 % to test (seed 0). A Markov chain of order k (the memory, 0 to 4) learns, for each context of the
+last k states, the most frequent next state; memory 0 predicts the most frequent state. A context never seen while
+learning falls back to a shorter memory (about 0 % of the predictions here). One metric: the accuracy on the test
+episodes (memory_prediction.json; Maxalaar_Explainability's scripts/analyse_memory_prediction.py).
+
+| Game | Memory 0 | 1 | 2 | 3 | 4 | States predicted |
+|---|---|---|---|---|---|---|
+| Breakout | 0.217 | 0.563 | 0.619 | 0.623 | 0.625 | 244 839 |
+| Space Invaders | 0.283 | 0.551 | 0.721 | 0.732 | 0.738 | 21 790 |
+| Mario Bros | 0.153 | 0.370 | 0.529 | 0.569 | 0.604 | 110 810 |
+
+Memory 1 (the transition graph) doubles memory 0's accuracy; memory 2 adds 6 points (Breakout) to 17 (Space Invaders,
+Mario Bros); beyond it, little, except Mario Bros (+7.5 points from 2 to 4).
+
+Caution, memory 2's gain: a large share of the transitions go straight back to the cluster visited before (A, B, A):
+39 % in Breakout, 66 % in Space Invaders, 46 % in Mario Bros, and about a third of these return after a single step in
+B (of all the visits, 51 %, 24 % and 31 % last one step). Memory 2 then mostly learns the back and forth at the
+clusters' boundaries: information the clustering loses (where the agent comes from), not evidence that the agent uses a
+memory. Left to test: the same with the visits of one step dropped (or merged into their neighbours).
+
+Figure: documentation/figures/memory_prediction.png (scripts/figures/memory_prediction.py).
