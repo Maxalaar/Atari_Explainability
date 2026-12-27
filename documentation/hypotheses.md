@@ -1,0 +1,80 @@
+# Hypotheses
+
+The hypotheses discussed with the user while reproducing the thesis (2026-12-23 to 2026-12-27), how each was tested,
+what came out, and what is left to test. The runs and their numbers: experiments.md. Set aside on 2026-12-27 (the user
+moved to other work); to take up again from here.
+
+Abbreviations of the metrics (mean over K = 2 to 20 unless said otherwise): CU, clustering universality (agreement
+of the surrogate policies' clusterings); AS, abstraction score (1 minus the closest baseline: observations, action
+distribution inputs, untrained networks); ACU, adjusted clustering universality (CU minus that closest baseline).
+
+## 1. A better initial policy gives more abstract representations
+
+**Supported.** Space Invaders, the same pipeline: the initial policy of 40 M steps (752 points a game) gave AS 0.44
+at conv 4 and a best ACU of 0.20; the one of 75 M steps and the best checkpoint (about 1 240 points) gave AS 0.65 and
+0.37, the manuscript's values; the thesis's own policy played by this pipeline (1 088 points) gave AS 0.64. Hence the
+protocol's 75 M steps and best checkpoint (experiments.md, 2026-12-23).
+
+## 2. Breakout's gap with the manuscript comes from a better agent, better imitated
+
+**Plausible, not tested.** Breakout's abstraction starts at conv 2 (AS 0.92, ACU 0.66) where the manuscript's starts
+at conv 4 (best ACU 0.41 at dense 512); CU found again. The user's explanation (2026-12-24): our initial policy plays
+better and the surrogate policies imitate it better (behavior reconstruction 1.095 against the thesis's 0.83). Not
+a bug as far as checked (the same code found the manuscript's Space Invaders; the three surrogate policies agree; the
+conv 2 clusters separate the start of a game from its end). To test: the thesis's Breakout policy through this
+pipeline, as was done for Space Invaders.
+
+## 3. Concepts spread over several layers: the deep latent space clusters better than the best layer
+
+**Mostly refuted.** The deep latent space: the layers side by side, each divided by the square root of its total
+variance so that each weighs as much in the distances (Maxalaar_Explainability's deep_latent_space option).
+
+| Game | Best layer's ACU | Deep, every layer | Deep, the dense layers only |
+|---|---|---|---|
+| Space Invaders | 0.37 (dense 512) | 0.30 | 0.32 |
+| Breakout | 0.66 (conv 2) | 0.58 | 0.29 |
+| Mario Bros | 0.26 (dense 256) | 0.29 | – |
+
+The concatenation gives something between its layers: the first layers, close to the pixels, draw it towards the
+observations (lower AS); without them (the user's proposal, the convolutions keeping too much of the input's
+structure) the weakest dense layer draws it down (lower CU). Mario Bros the one exception, by less than the spread over
+K (± 0.10). Reading: the concepts the surrogate policies share are found in one layer rather than spread over several.
+Left open: other ways to compare or join spaces of different dimensions (the user's question, 2026-12-24), as a
+reduction of each layer to a same dimension (PCA) before joining, or weights other than equal.
+
+## 4. The ACU rises with the training of the surrogate policies
+
+**Partly supported** (Mario Bros only; periodic checkpoints every 10 epochs, the initialization built again after the
+training's seeds).
+
+- At the initialization the ACU is slightly negative in every layer (-0.04 to -0.11): the shared structure is learned,
+  not given by the architecture.
+- Most of it comes in the first 10 epochs (conv 3 0.18 of its final 0.26, dense 256 0.18), while the surrogate
+  policies explain 77 % of the initial policy's logits' variance: the shared structure comes before the imitation is
+  good.
+- Then a slow rise, in the dense layers above all: dense 256 from 0.15 (epoch 50) to 0.25 (epoch 450); the
+  convolutions settled from epoch 150. In dense 256 the AS is reached in 10 epochs (0.56 to 0.74, then 0.76): the
+  late rise is the CU's (0.40 to 0.49).
+- The best layer's ACU hardly moves after epoch 30 (conv 3, 0.22 to 0.26): on the best layer alone the hypothesis
+  is not convincing.
+
+Figures: documentation/figures/mario_bros_layers_over_training (CU, AS and ACU of every layer),
+mario_bros_best_layer_over_training. To test: the other games (Maxalaar_Explainability now saves each surrogate
+policy's initialization, epochs/epoch_-1.ckpt, beside the periodic checkpoints); more surrogate policies than three.
+
+## 5. The coarse concepts (small K) settle first, the fine ones (large K) later
+
+**Refuted for Mario Bros' dense 256: the reverse.** From K = 5 to 20 the ACU is about 0.20 from epoch 10 on and
+hardly moves. The small K settle late and by jumps: K = 2 from -0.29 at epoch 50 (each surrogate policy splits the
+observations in two its own way, CU 0.27) to 0.29 at epoch 100 and 0.44 at 500; K = 3 about 0.12 until epoch 350, then
+0.33 and 0.45. The late rise of dense 256's mean ACU comes from these: the fine distinctions are shared early, the
+main split of the observations late (figure documentation/figures/mario_bros_number_of_clusters_over_training).
+To test: whether the jumps come back in other games and with other seeds (three surrogate policies only: their timing
+may be chance); numbers of clusters beyond 20.
+
+## Practical consequences for the protocol
+
+- The surrogate policies of Mario Bros reached the 500 epochs' limit without early stopping (the validation loss
+  still falling); stopping them earlier would lower the dense layers' ACU (hypothesis 4) and the small K's (5).
+- Measures over the training cost about 25 minutes of analysis per checkpoint: analysing every 50 epochs plus the
+  first ones (0 to 40) was enough to see the shape.
