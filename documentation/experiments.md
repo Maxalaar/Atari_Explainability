@@ -542,3 +542,12 @@ rises to 0.25. Its AS goes from 0.56 to 0.74 in the first 10 epochs, then hardly
 (0.37, 0.44 at epoch 10, 0.40 at epoch 50, 0.49 at epoch 500) makes the later rise. Figures:
 documentation/figures/mario_bros_layers_over_training (CU, AS and ACU of every layer) and
 mario_bros_best_layer_over_training.
+By number of clusters (the user's hypothesis, 2026-12-27: the coarse partitions, small K, settle first, the fine ones
+later; documentation/figures/mario_bros_number_of_clusters_over_training, dense 256, ACU for each K and epoch, and
+..._cu for the CU): the reverse. From K = 5 to 20 the ACU is at about 0.20 from epoch 10 on and hardly moves (0.15
+to 0.25 at epoch 10, 0.18 to 0.27 at epoch 500). The small K settle late and by jumps: K = 2 from -0.29 (epoch 50; the
+three surrogate policies split the observations in two differently, CU 0.27) to 0.29 at epoch 100 and 0.44 at
+epoch 500 (CU 0.72); K = 3 at about 0.12 until epoch 350, then 0.33 at 400 and 0.45 at 500; K = 4 down to 0.07 around
+epochs 50 to 150, 0.27 at 500. The late rise of the mean ACU of dense 256 comes from these: the fine distinctions
+shared early, the main split of the observations shared late (three surrogate policies only: the jumps' timing may
+not be general).
