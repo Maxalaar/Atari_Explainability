@@ -35,10 +35,23 @@ variance so that each weighs as much in the distances (Maxalaar_Explainability's
 | Breakout | 0.66 (conv 2) | 0.58 | 0.29 |
 | Mario Bros | 0.26 (dense 256) | 0.29 | – |
 
-The concatenation gives something between its layers: the first layers, close to the pixels, draw it towards the
-observations (lower AS); without them (the user's proposal, the convolutions keeping too much of the input's
-structure) the weakest dense layer draws it down (lower CU). Mario Bros the one exception, by less than the spread over
-K (± 0.10). Reading: the concepts the surrogate policies share are found in one layer rather than spread over several.
+The concatenation of every layer gives something between its layers: the first layers, close to the pixels, draw it
+towards the observations and the untrained networks (Space Invaders: AS 0.51, against 0.73 for dense 512). Mario Bros
+the one exception, by less than the spread over K (± 0.10).
+
+### 3b. The same, the convolutions left out: they are biased by the architecture
+
+**Refuted on Space Invaders and Breakout.** The user's reasoning (2026-12-25): a convolution's representation keeps
+the spatial structure of the input by construction (its maps are images of the screen), so its clusters follow the
+observations' whatever the training: a bias of the architecture, not a concept learned. Joining the dense layers only
+(dense 512, 256, 128; 896 dimensions, each of the same weight) should keep the abstract part and drop the biased one.
+It did raise the abstraction (Space Invaders AS 0.79, against 0.51 with every layer), but not the ACU: 0.32 against
+0.37 for dense 512 alone (Breakout: 0.29 against 0.51), the clusters less universal (CU 0.53 against 0.64), the
+weakest dense layer (dense 128, ACU 0.14 and 0.17) drawing the whole down. Not run on Mario Bros (latent_space_analysis
+/dense_layers/ of each game; a script outside the protocol: representations [5, 6, 7] with deep_latent_space).
+
+Reading of 3 and 3b: the concepts the surrogate policies share are found in one layer rather than spread over several;
+a join of layers is no better than its best one, with or without the convolutions.
 Left open: other ways to compare or join spaces of different dimensions (the user's question, 2026-12-24), as a
 reduction of each layer to a same dimension (PCA) before joining, or weights other than equal.
 
