@@ -557,3 +557,8 @@ the share of the logits' variance explained, on 20 validation episodes, mean ove
 ACU with -log10 of the unexplained share, then with the epoch (epochs 10 to 500): conv 3 0.95 / 0.78, conv 4 0.83 /
 0.81, dense 512 0.91 / 0.89, dense 256 0.70 / 0.96. The convolutions' ACU follows the imitation; dense 256's goes on
 rising after it (0.21 to 0.25 from epoch 200 to 500, the unexplained share 0.030 to 0.027).
+The layers' representations against their final ones (2026-12-27; hypotheses.md 6; documentation/figures/
+mario_bros_representation_similarity_over_training): linear CKA between each checkpoint's representation and epoch
+500's, 3 000 validation observations, mean over the three surrogate policies. At epoch 0: conv 1 0.995, conv 2 0.975,
+conv 3 0.905, conv 4 0.741, dense 512 0.716, dense 256 0.486, dense 128 0.175; at epoch 10: 0.999 to 0.810; above
+0.99 from epochs 0, 10, 40, 150, 200, 250 and 300 (conv 1 to dense 128): the layers settle from the bottom up.

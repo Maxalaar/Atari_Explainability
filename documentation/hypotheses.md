@@ -115,7 +115,7 @@ may be chance); numbers of clusters beyond 20.
 
 ## 6. The layers settle from the bottom up: the dense layers wait for the convolutions' features
 
-**Supported by a first look** (Mario Bros). The user's hypothesis (2026-12-27): the convolutions organise first; once
+**Supported** (Mario Bros; by the ACU, then directly by the representations). The user's hypothesis (2026-12-27): the convolutions organise first; once
 they extract the visual features well, the dense layers, which build on them, can organise in turn; hence the
 convolutions' own early rise and the dense layers' late one (4, 4b). The epoch from which each layer's ACU has made
 90 % of its rise (from the initialization to its mean over epochs 400 to 500) and stays above 80 %:
@@ -127,9 +127,27 @@ convolutions' own early rise and the dense layers' late one (4, 4b). The epoch f
 In the network's order, layer after layer (conv 1 and dense 128 left out: they hardly rise, 0.14 and 0.15 in all).
 Bottom-up convergence of the layers is known in supervised networks (Raghu et al., 2017, SVCCA). Limits: the 90 %
 threshold on a noisy curve (± 0.03 from one checkpoint to the next), one game, and the ACU is a consequence of a
-representation, not the representation itself. A direct test: how close each layer's representation is to its final
-one (linear CKA between the checkpoint's and epoch 500's, on the same observations) over the epochs: the
-convolutions should reach it before the dense layers.
+representation, not the representation itself.
+
+The direct test (2026-12-27): how close each layer's representation is to its final one, linear CKA between a
+checkpoint's and epoch 500's on 3 000 validation observations, mean over the three surrogate policies (figure
+documentation/figures/mario_bros_representation_similarity_over_training;
+documentation/figures/representation_similarity_over_training.py). The first epoch from which it stays above a
+threshold:
+
+| Threshold | conv 1 | conv 2 | conv 3 | conv 4 | dense 512 | dense 256 | dense 128 |
+|---|---|---|---|---|---|---|---|
+| 0.95 | 0 | 0 | 10 | 40 | 100 | 100 | 100 |
+| 0.99 | 0 | 10 | 40 | 150 | 200 | 250 | 300 |
+
+Strictly in the network's order. At every epoch the CKA falls with the depth, from the initialization on (conv 1
+0.995, conv 3 0.91, conv 4 0.74, dense 256 0.49, dense 128 0.18 at epoch 0). Two readings:
+- The first convolutions hardly change: their representation's geometry is already, at the initialization, nearly
+  their final one; it is the input's, passed through (the bias of hypothesis 3b, measured).
+- Dense 256's representation is at 0.985 of its final one at epoch 200, yet its ACU then still rises from 0.21 to
+  0.25 and its partition in two settles (hypothesis 5): the late reorganisation is small in the geometry but changes
+  the coarse partitions (k-means with few clusters follows the main directions of variance).
+To test: the other games.
 
 ## Practical consequences for the protocol
 
