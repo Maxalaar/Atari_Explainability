@@ -562,3 +562,82 @@ mario_bros_representation_similarity_over_training): linear CKA between each che
 500's, 3 000 validation observations, mean over the three surrogate policies. At epoch 0: conv 1 0.995, conv 2 0.975,
 conv 3 0.905, conv 4 0.741, dense 512 0.716, dense 256 0.486, dense 128 0.175; at epoch 10: 0.999 to 0.810; above
 0.99 from epochs 0, 10, 40, 150, 200, 250 and 300 (conv 1 to dense 128): the layers settle from the bottom up.
+
+### 2026-12-27, ultralisk, Breakout: cluster dynamics (latent_space_analysis/base/version_1/cluster_dynamics/base/version_3)
+
+The user's goal (2026-12-27): a graph of the agent's transitions between clusters, from the point of view of its
+representation; staying in a cluster is not a transition, the start and the end of the episode are markers, not
+clusters; memory 1 first (the next cluster given the current one), memories 0 to 4 later, then naming clusters with a
+language model. Maxalaar_Explainability's new stage, scripts/analyse_cluster_dynamics.py: the clustering of surrogate
+policy 0, in the representation of highest mean ACU (deep latent space left out), with its K of highest ACU from 4 on
+(the user's rule: 2 and 3 say little), fitted again with the analysis's own settings (inertia 91 977.5, the same as
+the analysis's), then every step of the 2 534 episodes (3 001 073 steps) assigned; about 3.5 minutes.
+
+Representation 2 (conv 2, mean ACU 0.66), K = 7 (ACU 0.89). The clusters, named from their images and from measures
+on 20 000 observations (configurations/breakout.py):
+
+| Cluster | Name | Steps | Mean visit (steps) | Paddle's median column (on 64) |
+|---|---|---|---|---|
+| 1 | Paddle against the left wall | 20 % | 3.7 | 6 |
+| 6 | Paddle on the left | 16 % | 1.9 | 16 |
+| 3 | Paddle left of centre | 11 % | 1.3 | 23 |
+| 5 | Paddle at the centre | 14 % | 1.9 | 28 |
+| 2 | Paddle right of centre | 14 % | 1.9 | 36 |
+| 0 | Paddle on the right | 17 % | 5.4 | 50 |
+| 4 | Wall broken, ball behind it | 8 % | 112 | 34 (half the bricks: 0.17 of the brick rows lit, against 0.35) |
+
+- Six of the seven clusters are the paddle's position, in bands from left to right: conv 2 clusters by where the
+  paddle is, the main thing the policy acts on. Their transitions go almost only to the neighbouring bands (1 to 6
+  98 %; 0 to 2 75 %, to 5 23 %): the graph is the paddle's movement.
+- Every game starts in cluster 0 (the paddle's place at the serve).
+- Cluster 4 is a phase of the game, not a position: the wall broken, the ball below it only 39 % of its steps,
+  4 to 8 times the others' reward per step (0.49 a step): the ball works behind the wall. Reached in 778 games of 2 534
+  (median return 299, against 75 for the others); 775 of them end there; 31 % of all ends.
+- Ends: cluster 4 31 %, then 0 25 %, 2 17 %, 5 11 %, 6 7 %, 1 6 %, 3 5 %.
+
+So the best ACU clustering of Breakout is mostly spatial (the paddle), with one strategic state (the broken wall); a
+graph of game phases may need another layer or another K. Versions 0 to 2 of cluster_dynamics/base: the same
+clustering, drafts of the names and of the figure.
+
+The figures are drawn apart from the results since (the user's choice, 2026-12-27: a drawing change must not compute
+anything again; Maxalaar_Explainability's scripts/plot_cluster_dynamics.py): from each state at most its 3 most likely
+transitions of at least 5 % (maximum_arrows_per_cluster, a drawing setting), the end of the episode as any other
+state, START and END inside the circle.
+
+### 2026-12-27, ultralisk, Space Invaders: cluster dynamics (latent_space_analysis/base/version_1/cluster_dynamics/base/version_0)
+
+Representation 5 (dense 512, mean ACU 0.37), K = 6 (ACU 0.58), surrogate policy 0, the analysis's inertia found again;
+2 536 episodes, 3 000 940 steps. Names from the images and from measures on the renderings dataset (6 940 steps, its
+colours; medians):
+
+| Cluster | Name | Steps | Mean visit (steps) | Aliens left | Shields left | Mothership |
+|---|---|---|---|---|---|---|
+| 5 | New wave, full formation | 4 % | 18 | 1.00 | 1.00 | 0 % |
+| 1 | Early wave, shields intact | 19 % | 52 | 0.91 | 0.90 | 0 % |
+| 0 | Half the wave left, mothership | 27 % | 49 | 0.59 | 0.82 | 48 % |
+| 2 | A quarter of the wave left | 19 % | 22 | 0.28 | 0 | 27 % |
+| 3 | A sixth of the wave left | 16 % | 15 | 0.17 | 0 | 11 % |
+| 4 | Last aliens of the wave | 15 % | 27 | 0.06 | 0 | 9 % |
+
+Unlike Breakout's, these clusters are the phases of a wave: every game starts in 5, then 5 to 1 (86 %), 1 to 0 (81 %),
+then 0, 2, 3 and 4 among themselves as the wave thins, and 4 back to 5 (15 %) when a wave is cleared. The games end
+from 4 (41 %), 2 (25 %), 3 (21 %).
+
+### 2026-12-27, ultralisk, Mario Bros: cluster dynamics (latent_space_analysis/base/version_0/cluster_dynamics/base/version_0)
+
+Representation 6 (dense 256, set by the configuration: the best single layer, mean ACU 0.26), K = 12 by the rule (ACU
+0.27; K = 4 within 0.01), surrogate policy 0, the analysis's inertia found again; 2 342 episodes, 3 000 478 steps.
+Names from the images and from measures on the renderings dataset (6 390 steps): Mario's floor (from the top: top
+floor, second floor, ground) and column, the POW block intact or not, the enemies on screen; with the reward per step:
+
+- Ground: 6 (POW block intact; every game starts there) and 3 (under the POW block), a loop (6 to 3 87 %, 3 to 6 78 %).
+- Second floor: 2 (left), 5 (centre), 10 (right).
+- Top floors: 4 (left, going right), 11 (going left), 0 (right of centre), and 7 and 8 (left and right, about 75 points
+  a step against 1 to 26 for the others: where Mario kicks the enemies).
+- Not a place: 1, no enemy on screen (18 % of the steps); 9, many enemies, late in the game, where 44 % of the games
+  end.
+
+Provisional: dense 256's clusters are weakly universal (ACU 0.27) and 12 clusters is many to name by hand.
+
+Figures: documentation/figures/breakout_transition_graph.png, space_invaders_transition_graph.png,
+mario_bros_transition_graph.png (copies of each run's transition_graph.png).

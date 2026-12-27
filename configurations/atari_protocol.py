@@ -21,6 +21,18 @@ GAMES = {
     'surround': 'Surround-v5',
 }
 
+# The actions of each game (the Arcade Learning Environment's minimal action set, get_action_meanings), by index.
+ACTION_NAMES = {
+    'breakout': ['NOOP', 'FIRE', 'RIGHT', 'LEFT'],
+    'mario_bros': ['NOOP', 'FIRE', 'UP', 'RIGHT', 'LEFT', 'DOWN', 'UPRIGHT', 'UPLEFT', 'DOWNRIGHT', 'DOWNLEFT',
+                   'UPFIRE', 'RIGHTFIRE', 'LEFTFIRE', 'DOWNFIRE', 'UPRIGHTFIRE', 'UPLEFTFIRE', 'DOWNRIGHTFIRE',
+                   'DOWNLEFTFIRE'],
+    'ms_pacman': ['NOOP', 'UP', 'RIGHT', 'LEFT', 'DOWN', 'UPRIGHT', 'UPLEFT', 'DOWNRIGHT', 'DOWNLEFT'],
+    'pong': ['NOOP', 'FIRE', 'RIGHT', 'LEFT', 'RIGHTFIRE', 'LEFTFIRE'],
+    'space_invaders': ['NOOP', 'FIRE', 'RIGHT', 'LEFT', 'RIGHTFIRE', 'LEFTFIRE'],
+    'surround': ['NOOP', 'UP', 'RIGHT', 'LEFT', 'DOWN'],
+}
+
 # Reward scale factor of the learning, per game: the manuscript's (Breakout had none in the thesis's run; 0.05 as
 # in its other Breakout configuration). Points per event: Space Invaders 5 to 30 an alien, 50 to 300 the mothership;
 # Pong 1; Breakout 1 to 7 a brick; Surround 1; Ms. Pac-Man 10 a pellet, up to 5000 a fruit; Mario Bros 10 to 800.
@@ -181,4 +193,12 @@ def atari_configuration(name: str) -> ExplainabilityExperimentationConfiguration
     # The deep latent space too (every layer side by side, each of the same weight; the user's choice, 2026-12-24):
     # whether concepts spread over several layers cluster better than in the best one.
     analysis.deep_latent_space = True
+
+    # Cluster dynamics (the user's choices, 2026-12-27): the clustering of surrogate policy 0, in the representation
+    # of highest mean ACU, with its number of clusters of highest ACU from 4 on; a game's file may set them, and the
+    # names of its clusters once looked at.
+    dynamics = configuration.cluster_dynamics_configuration
+    dynamics.surrogate_policy = 0
+    dynamics.minimum_number_clusters = 4
+    dynamics.action_names = ACTION_NAMES[name]
     return configuration
