@@ -72,7 +72,35 @@ training's seeds).
   is not convincing.
 
 Figures: documentation/figures/mario_bros_layers_over_training (CU, AS and ACU of every layer),
-mario_bros_best_layer_over_training. To test: the other games (Maxalaar_Explainability now saves each surrogate
+mario_bros_best_layer_over_training.
+
+### 4b. The ACU follows the imitation quality rather than the time
+
+The reformulation of 4 (2026-12-27): the ACU would rise with how well the surrogate policies imitate the initial
+policy, not with the number of epochs; a fast rise then a plateau would then only mirror the imitation's (77 % of the
+logits' variance explained at epoch 10, 94 % at 50, 97 % from 200). Tested on Mario Bros: the imitation quality of
+every analysed checkpoint (the share of the variance explained on 20 validation episodes, 23 554 steps, mean over the
+three surrogate policies) against each layer's ACU (figure documentation/figures/mario_bros_imitation_against_acu;
+documentation/figures/imitation_against_acu.py). Pearson correlation of the ACU, epochs 10 to 500 (14 points):
+
+| Layer | With the imitation (-log10 of the unexplained share) | With the epoch |
+|---|---|---|
+| conv 3 | **0.95** | 0.78 |
+| conv 4 | 0.83 | 0.81 |
+| dense 512 | 0.91 | 0.89 |
+| dense 256 | 0.70 | **0.96** |
+| conv 1, conv 2, dense 128 | -0.02, 0.58, 0.10 | -0.11, 0.49, 0.47 |
+
+**Two behaviours.** The convolutions' ACU follows the imitation (conv 3: rises while it improves, then stops with it).
+Dense 256's goes on rising once the imitation no longer improves: from epoch 200 to 500 the unexplained share only
+goes from 0.030 to 0.027 while its ACU goes from 0.21 to 0.25 (and it falls, 0.18 to 0.15, from epoch 10 to 50 while
+the imitation improves most). There the original hypothesis 4 holds better than 4b: something goes on organising in
+the dense layers after the imitation is done, and it is the main split of the observations (hypothesis 5: K = 2 and 3).
+Limits: one game, three surrogate policies, 14 points of one training (not independent: the p-values are optimistic);
+imitation and time rise together, so only their different shapes (the imitation's plateau) tell them apart. A cleaner
+test: surrogate policies that imitate to different degrees at the same epoch (less data, smaller networks).
+
+To test (4 and 4b): the other games (Maxalaar_Explainability now saves each surrogate
 policy's initialization, epochs/epoch_-1.ckpt, beside the periodic checkpoints); more surrogate policies than three.
 
 ## 5. The coarse concepts (small K) settle first, the fine ones (large K) later

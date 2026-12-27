@@ -551,3 +551,9 @@ epoch 500 (CU 0.72); K = 3 at about 0.12 until epoch 350, then 0.33 at 400 and 0
 epochs 50 to 150, 0.27 at 500. The late rise of the mean ACU of dense 256 comes from these: the fine distinctions
 shared early, the main split of the observations shared late (three surrogate policies only: the jumps' timing may
 not be general).
+Against the imitation quality (2026-12-27; documentation/figures/mario_bros_imitation_against_acu, hypotheses.md 4b):
+the share of the logits' variance explained, on 20 validation episodes, mean over the three surrogate policies:
+-0.34 at the initialization, 0.79 at epoch 10, 0.94 at 50, 0.97 from 200 (0.973 at 500). Pearson correlation of the
+ACU with -log10 of the unexplained share, then with the epoch (epochs 10 to 500): conv 3 0.95 / 0.78, conv 4 0.83 /
+0.81, dense 512 0.91 / 0.89, dense 256 0.70 / 0.96. The convolutions' ACU follows the imitation; dense 256's goes on
+rising after it (0.21 to 0.25 from epoch 200 to 500, the unexplained share 0.030 to 0.027).
