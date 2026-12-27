@@ -27,7 +27,7 @@ from against_the_manuscript import (  # noqa: E402
 METRIC = 'adjusted_clustering_universality'  # the one that chooses the highlighted layer
 # Panels, top to bottom: the metric, its short name and its axis' limits.
 PANELS = [('clustering_universality', 'CU', (0, 1)), ('abstraction_score', 'AS', (0, 1)),
-          ('adjusted_clustering_universality', 'ACU', (-0.05, 0.4))]
+          ('adjusted_clustering_universality', 'ACU', (-0.15, 0.4))]
 OTHER_LAYERS = '#c3c3c3'
 
 

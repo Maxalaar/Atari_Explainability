@@ -519,3 +519,26 @@ best layer of each epoch is conv 3 (0.23 at epoch 50, 0.26 from epoch 200, 0.25 
 documentation/figures/mario_bros_best_layer_over_training: a rise of 0.04, small beside the spread over K, ± 0.10);
 dense 256 comes close at the end (0.25), and is the best of the best checkpoints (0.26 against 0.25 for conv 3).
 Epoch 500 agrees with the analysis of the best checkpoints (epochs 477 to 494) to 0.01.
+
+The same from the initialization (2026-12-26/27, 23:27 to 00:36): the surrogate policies' initializations built again
+after the training's seeds (none was saved then; each the closest to its own surrogate policy's epoch 10, cosine
+similarity 0.50 against 0.00 to the others'; the library now saves them, epochs/epoch_-1.ckpt), and epochs 10 to 40.
+ACU (mean over K), with the share of the logits' variance the surrogate policy 0 explains (validation):
+
+| Epoch | Explained | conv 1 | conv 2 | conv 3 | conv 4 | dense 512 | dense 256 | dense 128 |
+|---|---|---|---|---|---|---|---|---|
+| 0 | – | -0.10 | -0.11 | -0.07 | -0.04 | -0.05 | -0.06 | -0.08 |
+| 10 | 77 % | 0.04 | 0.17 | 0.18 | 0.19 | 0.13 | 0.18 | 0.10 |
+| 20 | 87 % | 0.08 | 0.16 | 0.19 | 0.19 | 0.15 | 0.17 | 0.04 |
+| 30 | 91 % | 0.05 | 0.16 | 0.23 | 0.19 | 0.17 | 0.16 | 0.02 |
+| 40 | 93 % | 0.04 | 0.16 | 0.22 | 0.17 | 0.18 | 0.16 | 0.01 |
+| 50 | 94 % | 0.02 | 0.17 | 0.23 | 0.20 | 0.18 | 0.15 | 0.02 |
+| 500 | 97 % | 0.02 | 0.18 | 0.26 | 0.23 | 0.21 | 0.25 | 0.06 |
+
+At the initialization the ACU is slightly negative in every layer: the shared structure is learned, not given by the
+architecture. Most of it comes in the first 10 epochs (conv 3: 0.18 of its 0.26; dense 256: 0.18), while the
+surrogate policies explain 77 % of the logits' variance, the rest slowly; dense 256 dips to 0.15 at epoch 50, then
+rises to 0.25. Its AS goes from 0.56 to 0.74 in the first 10 epochs, then hardly moves (0.76 at epoch 500); its CU
+(0.37, 0.44 at epoch 10, 0.40 at epoch 50, 0.49 at epoch 500) makes the later rise. Figures:
+documentation/figures/mario_bros_layers_over_training (CU, AS and ACU of every layer) and
+mario_bros_best_layer_over_training.
