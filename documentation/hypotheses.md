@@ -113,6 +113,24 @@ main split of the observations late (figure documentation/figures/mario_bros_num
 To test: whether the jumps come back in other games and with other seeds (three surrogate policies only: their timing
 may be chance); numbers of clusters beyond 20.
 
+## 6. The layers settle from the bottom up: the dense layers wait for the convolutions' features
+
+**Supported by a first look** (Mario Bros). The user's hypothesis (2026-12-27): the convolutions organise first; once
+they extract the visual features well, the dense layers, which build on them, can organise in turn; hence the
+convolutions' own early rise and the dense layers' late one (4, 4b). The epoch from which each layer's ACU has made
+90 % of its rise (from the initialization to its mean over epochs 400 to 500) and stays above 80 %:
+
+| conv 2 | conv 3 | conv 4 | dense 512 | dense 256 |
+|---|---|---|---|---|
+| 10 | 50 | 150 | 250 | 300 |
+
+In the network's order, layer after layer (conv 1 and dense 128 left out: they hardly rise, 0.14 and 0.15 in all).
+Bottom-up convergence of the layers is known in supervised networks (Raghu et al., 2017, SVCCA). Limits: the 90 %
+threshold on a noisy curve (± 0.03 from one checkpoint to the next), one game, and the ACU is a consequence of a
+representation, not the representation itself. A direct test: how close each layer's representation is to its final
+one (linear CKA between the checkpoint's and epoch 500's, on the same observations) over the epochs: the
+convolutions should reach it before the dense layers.
+
 ## Practical consequences for the protocol
 
 - The surrogate policies of Mario Bros reached the 500 epochs' limit without early stopping (the validation loss
