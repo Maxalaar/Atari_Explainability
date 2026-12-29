@@ -1,9 +1,9 @@
 """The adjusted clustering universality of the best layer at each periodic checkpoint of the surrogate policies: how
 the best representation's ACU evolves over their training, and which layer it is.
 
-Run from the repository's root, after Maxalaar_Explainability's scripts/analyse_latent_space_over_training.py:
+Run from the repository's root, after Maxalaar_Explainability's scripts/analyse_cluster_metrics_over_training.py:
     python scripts/figures/best_layer_over_training.py <game> [over training folder]
-The folder is by default latent_space_analysis/base_over_training/ of the configuration's last surrogate policies. It
+The folder is by default over_training/ of the configuration's clustering. It
 writes documentation/figures/<game>/best_layer_over_training.{pdf,png}. The best layer of an epoch: the highest mean
 ACU over K among the layers (the deep latent space, if analysed, left out).
 """
@@ -81,7 +81,7 @@ if __name__ == '__main__':
         folder = Path(sys.argv[2])
     else:
         configuration = get_configuration_class(f'configurations/{game}.py')
-        folder = configuration.surrogate_policies_path / 'latent_space_analysis' / 'base_over_training'
+        folder = configuration.over_training_path()
     points = best_layers(json.loads((folder / 'summary.json').read_text()))
     for epoch, layer, value in points:
         print(f'epoch {epoch}: {layer}, ACU {value:.3f}')

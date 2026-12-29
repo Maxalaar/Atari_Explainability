@@ -1,7 +1,7 @@
 """One layer's metric for each number of clusters K and each periodic checkpoint of the surrogate policies (a grid: K
 in rows, epochs in columns): whether the coarse partitions (small K) or the fine ones (large K) settle first.
 
-Run from the repository's root, after Maxalaar_Explainability's scripts/analyse_latent_space_over_training.py:
+Run from the repository's root, after Maxalaar_Explainability's scripts/analyse_cluster_metrics_over_training.py:
     python scripts/figures/number_of_clusters_over_training.py <game> [layer number] [metric]
 The layer is by default the best of the analysis of the best checkpoints; the metric, by default
 adjusted_clustering_universality (or clustering_universality, abstraction_score). It writes
@@ -30,8 +30,8 @@ def grid(folder, layer: str, metric: str) -> tuple[list[int], list[int], np.ndar
     epochs = sorted(int(path.name.removeprefix('epoch_')) for path in folder.glob('epoch_*'))
     columns, numbers = [], None
     for epoch in epochs:
-        version = sorted((folder / f'epoch_{epoch}').glob('version_*'))[-1]
-        summary = json.loads((version / f'representation_{layer}' / 'summary.json').read_text())
+        metrics = folder / f'epoch_{epoch}' / 'cluster_metrics'
+        summary = json.loads((metrics / f'representation_{layer}' / 'summary.json').read_text())
         numbers = summary['numbers_clusters']
         columns.append(summary['curves'][metric])
     return [epoch + 1 for epoch in epochs], numbers, np.array(columns).T
@@ -79,10 +79,10 @@ if __name__ == '__main__':
     if len(sys.argv) > 2:
         layer = sys.argv[2]
     else:
-        best = json.loads((configuration.latent_space_analysis_path() / 'summary.json').read_text())['representations']
+        best = json.loads((configuration.cluster_metrics_path() / 'summary.json').read_text())['representations']
         layer = max((number for number in best if number.isdigit()),
                     key=lambda number: best[number]['adjusted_clustering_universality']['mean'])
-    folder = configuration.surrogate_policies_path / 'latent_space_analysis' / 'base_over_training'
+    folder = configuration.latent_space_analysis_path()
     epochs, numbers, values = grid(folder, layer, metric)
     print(f'{REPRODUCTION_LAYERS[int(layer) - 1]}, {METRICS[metric]}: {len(numbers)} numbers of clusters, '
           f'{len(epochs)} epochs')

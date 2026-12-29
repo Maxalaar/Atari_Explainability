@@ -27,13 +27,13 @@ python ../Maxalaar_Reinforcement_Learning/scripts/install_ray_patch.py
 python ../Maxalaar_Reinforcement_Learning/scripts/train.py --experimentation_configuration_file configurations/space_invaders.py
 python ../Maxalaar_Reinforcement_Learning/scripts/record_videos.py --experimentation_configuration_file configurations/space_invaders.py
 
-# 2. Every stage after it: datasets, surrogate policies, behavior reconstruction, latent space analysis
+# 2. Every stage after it: datasets, surrogate policies, behavior reconstruction, cluster metrics
 python ../Maxalaar_Explainability/scripts/run_clustering_agent_representation.py --experimentation_configuration_file configurations/space_invaders.py
 ```
 
 Or stage by stage, with the scripts of `../Maxalaar_Explainability/scripts/`: `generate_trajectory_datasets.py`,
-`train_surrogate_policies.py`, `evaluate_surrogate_policies.py`, `analyse_latent_space.py` (each takes only
-`--experimentation_configuration_file`).
+`train_surrogate_policies.py`, `evaluate_surrogate_policies.py`, `analyse_cluster_metrics.py`,
+`analyse_cluster_transitions.py`, `analyse_cluster_links.py` (each takes only `--experimentation_configuration_file`).
 
 Results in `experiments/<machine>/<game>/base/version_0/`, one folder per initial policy holding everything made
 from it:
@@ -42,19 +42,27 @@ from it:
 base/version_0/
 ├── training/                       the initial policy (its best checkpoint by evaluation)
 ├── videos/                         its videos
-├── datasets/                       observations/, renderings/
+├── datasets/                       steps/, steps_with_renderings/
 └── surrogate_policies/<name>/       'base', or a variation of the protocol
     └── version_0/, version_1/...   a new one at each training
         ├── surrogate_policy_<i>/
         ├── evaluation/             behavior reconstruction
-        └── latent_space_analysis/base/   version_0/, version_1/...: a new one at each analysis
+        └── latent_space_analysis/base/
+            └── version_0/...       a clustering: a new one for other settings
+                ├── baselines/          the clusters of the observations, the action inputs, untrained networks
+                ├── best_checkpoint/    (or epoch_<E>/) of the surrogate policies
+                │   ├── clusters/           the clusters, read by every analysis
+                │   ├── cluster_metrics/    CU, AS, ACU
+                │   ├── cluster_transitions/version_<P>/    the agent from cluster to cluster
+                │   └── cluster_links/version_<P>/          from a layer's clusters to the next one's
+                └── over_training/      the metrics of the checkpoints epoch_<E>, together
 ```
 
 The tables to compare with the manuscript, in `base/version_0/surrogate_policies/base/version_0/`:
-`latent_space_analysis/base/version_<M>/summary.md` and `evaluation/behavior_reconstruction.json`.
+`latent_space_analysis/base/version_<M>/best_checkpoint/cluster_metrics/summary.md` and `evaluation/behavior_reconstruction.json`.
 
 To follow every stage (the training of the initial policy, the datasets, the surrogate policies, their evaluation, the
-latent space analyses, and the state of each stage in the Text tab): `python ../Maxalaar_Explainability/scripts/monitoring.py`
+cluster metrics, and the state of each stage in the Text tab): `python ../Maxalaar_Explainability/scripts/monitoring.py`
 (stop the library's `monitoring.py` first: they share the page).
 
 ## Tests

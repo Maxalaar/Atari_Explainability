@@ -251,7 +251,7 @@ if __name__ == '__main__':
     if len(sys.argv) > 2:
         analysis = Path(sys.argv[2])
     else:
-        analysis = get_configuration_class(f'configurations/{game}.py').latent_space_analysis_path()
+        analysis = get_configuration_class(f'configurations/{game}.py').cluster_metrics_path()
     summary = json.loads((analysis / 'summary.json').read_text())
     by_layer_depth(game, summary)
     by_number_of_clusters(game, summary, analysis)

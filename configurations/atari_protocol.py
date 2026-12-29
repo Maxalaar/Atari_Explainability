@@ -54,6 +54,7 @@ REWARD_SCALE_FACTORS = {
 CNN = [(16, 4, 2), (32, 4, 2), (64, 4, 2), (128, 4, 2)]
 HIDDEN_LAYERS = [512, 256, 128]
 ACTIVATION = nn.LeakyReLU
+REPRESENTATION_NAMES = ['conv 1', 'conv 2', 'conv 3', 'conv 4', 'dense 512', 'dense 256', 'dense 128']
 
 # Environment steps of the training of the initial policy (one step: frameskip frames), the same in every game: the
 # thesis's Space Invaders budget (75.4 M steps); 40 M gave a policy playing about 1.45 times worse than the thesis's,
@@ -187,15 +188,19 @@ def atari_configuration(name: str) -> ExplainabilityExperimentationConfiguration
     evaluation.number_environments = 16
     evaluation.environment_configuration_overrides = WHOLE_GAME
 
-    # Latent space analysis: 20 000 observations, k-means for K from 2 to 20, every representation.
-    analysis = configuration.latent_space_analysis_configuration
-    analysis.number_observations = 20_000
-    analysis.numbers_clusters = list(range(2, 21))
-    analysis.numbers_clusters_with_images = [2, 3, 4, 5, 6, 8, 10]
-    analysis.number_images_per_cluster = 10
+    # Clustering of the latent spaces: 20 000 observations, k-means for K from 2 to 20, every representation; made once,
+    # read by every analysis below.
+    clustering = configuration.clustering_configuration
+    clustering.number_observations = 20_000
+    clustering.numbers_clusters = list(range(2, 21))
     # The deep latent space too (every layer side by side, each of the same weight; the user's choice, 2026-12-24):
     # whether concepts spread over several layers cluster better than in the best one.
-    analysis.deep_latent_space = True
+    clustering.deep_latent_space = True
+
+    # Cluster metrics: CU, AS, ACU, and pictures of the clusters.
+    metrics = configuration.cluster_metrics_configuration
+    metrics.numbers_clusters_with_images = [2, 3, 4, 5, 6, 8, 10]
+    metrics.number_images_per_cluster = 10
 
     # Cluster transitions (the user's choices, 2026-12-27): the clustering of surrogate policy 0, in the representation
     # of highest mean ACU, with its number of clusters of highest ACU from 4 on; a game's file may set them, and the
@@ -204,4 +209,7 @@ def atari_configuration(name: str) -> ExplainabilityExperimentationConfiguration
     transitions.surrogate_policy = 0
     transitions.minimum_number_clusters = 4
     transitions.action_names = ACTION_NAMES[name]
+
+    # Cluster links (the user's choice, 2026-12-29): the clusters of each layer against the next one's.
+    configuration.cluster_links_configuration.representation_names = REPRESENTATION_NAMES
     return configuration

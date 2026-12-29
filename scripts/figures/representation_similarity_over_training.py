@@ -5,7 +5,7 @@ observations, mean over the surrogate policies. Whether the layers settle from t
 Linear CKA of two representations X and Y of the same n observations (centered): ||X^T Y||_F^2 / (||X^T X||_F
 ||Y^T Y||_F), computed with the n x n Gram matrices; 1 for the same representation up to a rotation and a scale.
 Computed once (the graphics processor if there is one) on the first observations of the validation episodes, into
-latent_space_analysis/base_over_training/representation_similarity.json.
+over_training/ of the clustering, representation_similarity.json.
 
 Run from the repository's root:
     python scripts/figures/representation_similarity_over_training.py <game>
@@ -59,7 +59,7 @@ def representations(policy, observations: np.ndarray, numbers: list[int], device
 
 def similarity(configuration) -> dict:
     path = configuration.surrogate_policies_path
-    cache = path / 'latent_space_analysis' / 'base_over_training' / 'representation_similarity.json'
+    cache = configuration.over_training_path() / 'representation_similarity.json'
     if cache.exists():
         return json.loads(cache.read_text())
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
@@ -72,7 +72,7 @@ def similarity(configuration) -> dict:
     observations = np.concatenate(observations)[:NUMBER_OBSERVATIONS]
     epochs = periodic_checkpoint_epochs(path)
     analysed = sorted({int(epoch) for epoch in json.loads(
-        (path / 'latent_space_analysis' / 'base_over_training' / 'summary.json').read_text())} & set(epochs))
+        (configuration.over_training_path() / 'summary.json').read_text())} & set(epochs))
     last = epochs[-1]
     directories = surrogate_policy_directories(path)
     numbers = list(range(1, load_surrogate_policy(directories[0] / 'best.ckpt', device).number_representations + 1))

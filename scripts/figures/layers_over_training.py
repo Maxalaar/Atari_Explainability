@@ -1,7 +1,7 @@
 """Each layer's CU, AS and ACU over the training of the surrogate policies (three panels), one layer highlighted
 (by default the best of the analysis of the best checkpoints), the others in grey behind it.
 
-Run from the repository's root, after Maxalaar_Explainability's scripts/analyse_latent_space_over_training.py:
+Run from the repository's root, after Maxalaar_Explainability's scripts/analyse_cluster_metrics_over_training.py:
     python scripts/figures/layers_over_training.py <game> [highlighted layer number]
 It writes documentation/figures/<game>/layers_over_training.{pdf,png}.
 """
@@ -88,12 +88,11 @@ def plot(game: str, summary: dict, highlighted: str) -> None:
 if __name__ == '__main__':
     game = sys.argv[1]
     configuration = get_configuration_class(f'configurations/{game}.py')
-    analyses = configuration.surrogate_policies_path / 'latent_space_analysis'
-    summary = json.loads((analyses / 'base_over_training' / 'summary.json').read_text())
+    summary = json.loads((configuration.over_training_path() / 'summary.json').read_text())
     if len(sys.argv) > 2:
         highlighted = sys.argv[2]
     else:
-        best = json.loads((configuration.latent_space_analysis_path() / 'summary.json').read_text())['representations']
+        best = json.loads((configuration.cluster_metrics_path() / 'summary.json').read_text())['representations']
         highlighted = max((number for number in best if number.isdigit()),
                           key=lambda number: best[number][METRIC]['mean'])
     print('highlighted layer:', REPRODUCTION_LAYERS[int(highlighted) - 1])

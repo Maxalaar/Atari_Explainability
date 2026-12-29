@@ -72,13 +72,20 @@ observations, k-means with the Euclidean distance, K from 2 to 20, 3 untrained n
 
 - The metrics over the training of the surrogate policies: does the adjusted clustering universality rise as they
   train? A checkpoint every 10 epochs (the protocol, from Mario Bros; Maxalaar_Explainability's
-  scripts/analyse_latent_space_over_training.py analyses each).
+  scripts/analyse_cluster_metrics_over_training.py analyses each).
 - The deep latent space: every representation concatenated and analysed as one, in case concepts form across layers
   rather than in one. The representations' dimensions differ (conv 1: 15 376, dense 128: 128): each must be weighted
   (same total variance, or reduced to the same dimension) or the largest dominates the Euclidean k-means. After the
   analyses of Space Invaders and Breakout.
 
 ## Runs
+
+Layout of the results since 2026-12-29 (the user's choice; the results of before moved into it, none computed again):
+datasets/steps/ and datasets/steps_with_renderings/ (before: observations/, renderings/); a latent space analysis is a
+clustering, latent_space_analysis/<name>/version_M/, its clusters saved once and read by every analysis
+(best_checkpoint/clusters/, baselines/; before, each analysis fitted its own), with in best_checkpoint/ the cluster_metrics/
+(before: the latent space analysis itself), the cluster_transitions/ and the cluster_links/; the periodic checkpoints
+beside it, epoch_<E>/, and together in over_training/ (before: latent_space_analysis/base_over_training/).
 
 Add each run here: date, machine, game, what was run, and its results against the targets.
 
@@ -501,8 +508,8 @@ documentation/figures/mario_bros/.
 
 ### 2026-12-26, ultralisk, Mario Bros: the metrics over the training of the surrogate policies
 
-10:18 to 12:33 (scripts/analyse_latent_space_over_training.py, from a script outside the protocol: the periodic
-checkpoints of epochs 50, 100, ..., 500, without the deep latent space; latent_space_analysis/base_over_training/).
+10:18 to 12:33 (scripts/analyse_cluster_metrics_over_training.py, from a script outside the protocol: the periodic
+checkpoints of epochs 50, 100, ..., 500, without the deep latent space; latent_space_analysis/base/version_0/, epoch_<E>/ and over_training/).
 ACU (mean over K) by epoch:
 
 | Epoch | conv 1 | conv 2 | conv 3 | conv 4 | dense 512 | dense 256 | dense 128 |
@@ -568,7 +575,7 @@ mario_bros/representation_similarity_over_training): linear CKA between each che
 conv 3 0.905, conv 4 0.741, dense 512 0.716, dense 256 0.486, dense 128 0.175; at epoch 10: 0.999 to 0.810; above
 0.99 from epochs 0, 10, 40, 150, 200, 250 and 300 (conv 1 to dense 128): the layers settle from the bottom up.
 
-### 2026-12-27, ultralisk, Breakout: cluster transitions (latent_space_analysis/base/version_1/cluster_transitions/base/version_3)
+### 2026-12-27, ultralisk, Breakout: cluster transitions (latent_space_analysis/base/version_1/best_checkpoint/cluster_transitions/version_3)
 
 (The stage was called cluster dynamics until 2026-12-29: renamed cluster transitions, the user's choice, the clusters being
 fixed and the agent moving between them; the folders and files of the results renamed too.)
@@ -604,7 +611,7 @@ on 20 000 observations (configurations/breakout.py):
 - Ends: cluster 4 31 %, then 0 25 %, 2 17 %, 5 11 %, 6 7 %, 1 6 %, 3 5 %.
 
 So the best ACU clustering of Breakout is mostly spatial (the paddle), with one strategic state (the broken wall); a
-graph of game phases may need another layer or another K. Versions 0 to 2 of cluster_transitions/base: the same
+graph of game phases may need another layer or another K. Versions 0 to 2 of cluster_transitions: the same
 clustering, drafts of the names and of the figure.
 
 The figures are drawn apart from the results since (the user's choice, 2026-12-27: a drawing change must not compute
@@ -612,7 +619,7 @@ anything again; Maxalaar_Explainability's scripts/plot_cluster_transitions.py): 
 transitions of at least 5 % (maximum_arrows_per_cluster, a drawing setting), the end of the episode as any other
 state, START and END inside the circle.
 
-### 2026-12-27, ultralisk, Space Invaders: cluster transitions (latent_space_analysis/base/version_1/cluster_transitions/base/version_0)
+### 2026-12-27, ultralisk, Space Invaders: cluster transitions (latent_space_analysis/base/version_1/best_checkpoint/cluster_transitions/version_0)
 
 Representation 5 (dense 512, mean ACU 0.37), K = 6 (ACU 0.58), surrogate policy 0, the analysis's inertia found again;
 2 536 episodes, 3 000 940 steps. Names from the images and from measures on the renderings dataset (6 940 steps, its
@@ -631,7 +638,7 @@ Unlike Breakout's, these clusters are the phases of a wave: every game starts in
 then 0, 2, 3 and 4 among themselves as the wave thins, and 4 back to 5 (15 %) when a wave is cleared. The games end
 from 4 (41 %), 2 (25 %), 3 (21 %).
 
-### 2026-12-27, ultralisk, Mario Bros: cluster transitions (latent_space_analysis/base/version_0/cluster_transitions/base/version_0)
+### 2026-12-27, ultralisk, Mario Bros: cluster transitions (latent_space_analysis/base/version_0/best_checkpoint/cluster_transitions/version_0)
 
 Representation 6 (dense 256, set by the configuration: the best single layer, mean ACU 0.26), K = 12 by the rule (ACU
 0.27; K = 4 within 0.01), surrogate policy 0, the analysis's inertia found again; 2 342 episodes, 3 000 478 steps.

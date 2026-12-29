@@ -5,9 +5,9 @@ improving.
 The imitation quality of a periodic checkpoint: the share of the initial policy's action distribution inputs'
 variance the surrogate policy explains (1 - mean squared error / variance), on the first 20 validation episodes, mean
 over the surrogate policies; computed once (the graphics processor if there is one) into
-latent_space_analysis/base_over_training/imitation_against_acu.json.
+over_training/ of the clustering, imitation_against_acu.json.
 
-Run from the repository's root, after Maxalaar_Explainability's scripts/analyse_latent_space_over_training.py:
+Run from the repository's root, after Maxalaar_Explainability's scripts/analyse_cluster_metrics_over_training.py:
     python scripts/figures/imitation_against_acu.py <game> [layer number ...]
 The layers are by default conv 3, dense 512 and dense 256. It writes documentation/figures/<game>/imitation_against_acu
 .{pdf,png} and prints, for each layer, the Pearson correlation of its ACU with the imitation (its error's logarithm) and
@@ -40,7 +40,7 @@ COLORS = ['#257de0', '#f47230', '#00b894']
 def imitation(configuration) -> dict:
     """The imitation quality of each analysed checkpoint and each layer's ACU (cached beside the analyses)."""
     path = configuration.surrogate_policies_path
-    folder = path / 'latent_space_analysis' / 'base_over_training'
+    folder = configuration.over_training_path()
     cache = folder / 'imitation_against_acu.json'
     if cache.exists():
         return json.loads(cache.read_text())

@@ -10,8 +10,8 @@ from atari_protocol import atari_configuration
 from maxalaar_explainability.clustering_agent_representation.evaluation.evaluate_surrogate_policies import (
     evaluate_surrogate_policies,
 )
-from maxalaar_explainability.clustering_agent_representation.latent_space_analysis.analyse_latent_space import (
-    analyse_latent_space,
+from maxalaar_explainability.clustering_agent_representation.latent_space_analysis.cluster_metrics.analyse_cluster_metrics import (  # noqa: E501
+    analyse_cluster_metrics,
 )
 from maxalaar_explainability.clustering_agent_representation.surrogate_policy.train_surrogate_policies import (
     train_surrogate_policies,
@@ -53,13 +53,15 @@ def test_space_invaders_pipeline(tmp_path: Path):
         evaluation.number_episodes = 2
         evaluation.number_environments = 2
         evaluation.maximum_episode_steps = 300
-        analysis = configuration.latent_space_analysis_configuration
-        analysis.number_observations = 1_000
-        analysis.numbers_clusters = [2, 3]
-        analysis.numbers_clusters_with_images = [3]
-        analysis.representations = [1, 3, 4]
-        analysis.k_means_number_initializations = 2
-        analysis.number_rendering_observations = 100
+        clustering = configuration.clustering_configuration
+        clustering.number_observations = 1_000
+        clustering.numbers_clusters = [2, 3]
+        clustering.representations = [1, 3, 4]
+        clustering.k_means_number_initializations = 2
+        clustering.deep_latent_space = False
+        metrics = configuration.cluster_metrics_configuration
+        metrics.numbers_clusters_with_images = [3]
+        metrics.number_rendering_observations = 100
 
         initialize_ray(configuration)
         try:
@@ -74,7 +76,7 @@ def test_space_invaders_pipeline(tmp_path: Path):
         train_surrogate_policies(configuration)
         evaluation_result = evaluate_surrogate_policies(configuration)
         assert len(evaluation_result['surrogate_policy_returns']) == 2
-        result = analyse_latent_space(configuration)
+        result = analyse_cluster_metrics(configuration)
         assert set(result['representations']) == {'1', '3', '4'}
         assert result['representations']['1']['dimension'] == 32 * 15 * 15
     finally:
