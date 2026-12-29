@@ -20,6 +20,7 @@ The figures by name, in each game's folder:
 | `imitation_against_acu` | each layer's ACU against the imitation quality | `scripts/figures/imitation_against_acu.py` |
 | `representation_similarity_over_training` | each layer's linear CKA with its final representation | `scripts/figures/representation_similarity_over_training.py` |
 | `transition_graph` | the agent's transitions between named clusters | Maxalaar_Explainability's `scripts/plot_cluster_transitions.py` (copied from the run's folder) |
+| `cluster_flows`, `cluster_links_predictability` | the clusters of each layer against the next one's, trained and untrained networks | Maxalaar_Explainability's `scripts/plot_cluster_links.py` (copied from the run's folder: `flows`, `predictability`) |
 
 Across the games, in `figures/` itself:
 

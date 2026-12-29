@@ -682,3 +682,42 @@ clusters' boundaries: information the clustering loses (where the agent comes fr
 memory. Left to test: the same with the visits of one step dropped (or merged into their neighbours).
 
 Figure: documentation/figures/memory_prediction.png (scripts/figures/memory_prediction.py).
+
+### 2026-12-29, ultralisk, Breakout, Space Invaders and Mario Bros: the clusters made again and saved
+
+The clusters of the best checkpoint of the three games, now saved and read by every analysis, give the former
+metrics exactly (152 of 152 scores identical in each game). Not checked: those of the periodic checkpoints.
+
+### 2026-12-29, ultralisk, Space Invaders: cluster links (latent_space_analysis/base/version_1/best_checkpoint/cluster_links/version_0)
+
+The clusters of each layer against the next one's, on the same 20 000 observations, the same K in both; means over K
+from 2 to 20 and over 3 networks. Next | this: the share of the entropy of the next layer's clusters explained by this
+layer's (Theil's uncertainty coefficient); kept, merged, split, mixed: the share of the observations whose cluster
+becomes so (threshold 80 %).
+
+| Layers | Networks | Next \| this | This \| next | ARI | Kept | Merged | Split | Mixed |
+|---|---|---|---|---|---|---|---|---|
+| conv 1 → conv 2 | trained | 0.79 | 0.80 | 0.79 | 55% | 10% | 2% | 33% |
+| conv 1 → conv 2 | untrained | 0.83 | 0.83 | 0.81 | 63% | 9% | 4% | 24% |
+| conv 2 → conv 3 | trained | 0.78 | 0.82 | 0.68 | 39% | 11% | 9% | 41% |
+| conv 2 → conv 3 | untrained | 0.84 | 0.84 | 0.84 | 64% | 9% | 4% | 23% |
+| conv 3 → conv 4 | trained | 0.64 | 0.66 | 0.50 | 16% | 11% | 3% | 70% |
+| conv 3 → conv 4 | untrained | 0.78 | 0.77 | 0.76 | 55% | 12% | 6% | 26% |
+| conv 4 → dense 512 | trained | 0.69 | 0.69 | 0.60 | 34% | 15% | 1% | 50% |
+| conv 4 → dense 512 | untrained | 0.82 | 0.81 | 0.83 | 70% | 7% | 3% | 20% |
+| dense 512 → dense 256 | trained | 0.64 | 0.63 | 0.52 | 25% | 17% | 1% | 57% |
+| dense 512 → dense 256 | untrained | 0.76 | 0.77 | 0.79 | 64% | 10% | 2% | 24% |
+| dense 256 → dense 128 | trained | 0.29 | 0.25 | 0.16 | 2% | 12% | 0% | 86% |
+| dense 256 → dense 128 | untrained | 0.71 | 0.72 | 0.71 | 53% | 7% | 3% | 37% |
+
+- The trained networks reorganise the clusters from layer to layer, more than the untrained ones, at every pair; from
+  conv 3 on, most observations are in mixed clusters: neither kept, nor merged, nor split.
+- The untrained networks mostly carry the same clusters through: a strong link is not a sign of learning.
+- Dense 256 to dense 128 stands out (0.29 against 0.71), but its clusters are doubtful: at K = 2, one of dense 128's
+  holds 98 % of the observations in each surrogate policy, and its CU is the lowest (0.34). The gap remains at K = 20
+  (0.41 against 0.74).
+
+Caution: a weak link mixes what the layer changes with the instability of the k-means itself (not measured here).
+
+Figures: documentation/figures/space_invaders/cluster_flows (K = 6, surrogate policy 0 and untrained network 0) and
+cluster_links_predictability (copies of the run's flows and predictability).

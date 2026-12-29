@@ -78,6 +78,6 @@ def test_space_invaders_pipeline(tmp_path: Path):
         assert len(evaluation_result['surrogate_policy_returns']) == 2
         result = analyse_cluster_metrics(configuration)
         assert set(result['representations']) == {'1', '3', '4'}
-        assert result['representations']['1']['dimension'] == 32 * 15 * 15
+        assert result['representations']['1']['dimension'] == 16 * 31 * 31
     finally:
         os.chdir(previous_directory)
