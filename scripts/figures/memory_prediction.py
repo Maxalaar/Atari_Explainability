@@ -4,7 +4,7 @@ that the prediction knows: a Markov chain of that order), one line per game.
 Run from the repository's root, after Maxalaar_Explainability's scripts/analyse_memory_prediction.py on each game:
     python scripts/figures/memory_prediction.py [game ...]
 The games default to Breakout, Space Invaders and Mario Bros; each one's results are its configuration's last cluster
-dynamics (memory_prediction.json). It writes documentation/figures/memory_prediction.{pdf,png}.
+transitions (memory_prediction.json). It writes documentation/figures/memory_prediction.{pdf,png}.
 """
 
 import json
@@ -32,9 +32,9 @@ def spread(values: list[float], gap: float) -> list[float]:
 
 
 def read_accuracies(game: str) -> dict[int, float]:
-    """Memory → accuracy on the test episodes, from the game's last cluster dynamics."""
+    """Memory → accuracy on the test episodes, from the game's last cluster transitions."""
     configuration = get_configuration_class(f'configurations/{game}.py')
-    results = json.loads((configuration.cluster_dynamics_path() / 'memory_prediction.json').read_text())
+    results = json.loads((configuration.cluster_transitions_path() / 'memory_prediction.json').read_text())
     return {int(memory): values['accuracy'] for memory, values in results['memories'].items()}
 
 

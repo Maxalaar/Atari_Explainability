@@ -19,7 +19,7 @@ The figures by name, in each game's folder:
 | `number_of_clusters_over_training` (`_cu`) | one layer's ACU (CU) for each K and each epoch | `scripts/figures/number_of_clusters_over_training.py` |
 | `imitation_against_acu` | each layer's ACU against the imitation quality | `scripts/figures/imitation_against_acu.py` |
 | `representation_similarity_over_training` | each layer's linear CKA with its final representation | `scripts/figures/representation_similarity_over_training.py` |
-| `transition_graph` | the agent's transitions between named clusters | Maxalaar_Explainability's `scripts/plot_cluster_dynamics.py` (copied from the run's folder) |
+| `transition_graph` | the agent's transitions between named clusters | Maxalaar_Explainability's `scripts/plot_cluster_transitions.py` (copied from the run's folder) |
 
 Across the games, in `figures/` itself:
 

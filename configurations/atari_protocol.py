@@ -197,11 +197,11 @@ def atari_configuration(name: str) -> ExplainabilityExperimentationConfiguration
     # whether concepts spread over several layers cluster better than in the best one.
     analysis.deep_latent_space = True
 
-    # Cluster dynamics (the user's choices, 2026-12-27): the clustering of surrogate policy 0, in the representation
+    # Cluster transitions (the user's choices, 2026-12-27): the clustering of surrogate policy 0, in the representation
     # of highest mean ACU, with its number of clusters of highest ACU from 4 on; a game's file may set them, and the
     # names of its clusters once looked at.
-    dynamics = configuration.cluster_dynamics_configuration
-    dynamics.surrogate_policy = 0
-    dynamics.minimum_number_clusters = 4
-    dynamics.action_names = ACTION_NAMES[name]
+    transitions = configuration.cluster_transitions_configuration
+    transitions.surrogate_policy = 0
+    transitions.minimum_number_clusters = 4
+    transitions.action_names = ACTION_NAMES[name]
     return configuration

@@ -568,12 +568,15 @@ mario_bros/representation_similarity_over_training): linear CKA between each che
 conv 3 0.905, conv 4 0.741, dense 512 0.716, dense 256 0.486, dense 128 0.175; at epoch 10: 0.999 to 0.810; above
 0.99 from epochs 0, 10, 40, 150, 200, 250 and 300 (conv 1 to dense 128): the layers settle from the bottom up.
 
-### 2026-12-27, ultralisk, Breakout: cluster dynamics (latent_space_analysis/base/version_1/cluster_dynamics/base/version_3)
+### 2026-12-27, ultralisk, Breakout: cluster transitions (latent_space_analysis/base/version_1/cluster_transitions/base/version_3)
+
+(The stage was called cluster dynamics until 2026-12-29: renamed cluster transitions, the user's choice, the clusters being
+fixed and the agent moving between them; the folders and files of the results renamed too.)
 
 The user's goal (2026-12-27): a graph of the agent's transitions between clusters, from the point of view of its
 representation; staying in a cluster is not a transition, the start and the end of the episode are markers, not
 clusters; memory 1 first (the next cluster given the current one), memories 0 to 4 later, then naming clusters with a
-language model. Maxalaar_Explainability's new stage, scripts/analyse_cluster_dynamics.py: the clustering of surrogate
+language model. Maxalaar_Explainability's new stage, scripts/analyse_cluster_transitions.py: the clustering of surrogate
 policy 0, in the representation of highest mean ACU (deep latent space left out), with its K of highest ACU from 4 on
 (the user's rule: 2 and 3 say little), fitted again with the analysis's own settings (inertia 91 977.5, the same as
 the analysis's), then every step of the 2 534 episodes (3 001 073 steps) assigned; about 3.5 minutes.
@@ -601,15 +604,15 @@ on 20 000 observations (configurations/breakout.py):
 - Ends: cluster 4 31 %, then 0 25 %, 2 17 %, 5 11 %, 6 7 %, 1 6 %, 3 5 %.
 
 So the best ACU clustering of Breakout is mostly spatial (the paddle), with one strategic state (the broken wall); a
-graph of game phases may need another layer or another K. Versions 0 to 2 of cluster_dynamics/base: the same
+graph of game phases may need another layer or another K. Versions 0 to 2 of cluster_transitions/base: the same
 clustering, drafts of the names and of the figure.
 
 The figures are drawn apart from the results since (the user's choice, 2026-12-27: a drawing change must not compute
-anything again; Maxalaar_Explainability's scripts/plot_cluster_dynamics.py): from each state at most its 3 most likely
+anything again; Maxalaar_Explainability's scripts/plot_cluster_transitions.py): from each state at most its 3 most likely
 transitions of at least 5 % (maximum_arrows_per_cluster, a drawing setting), the end of the episode as any other
 state, START and END inside the circle.
 
-### 2026-12-27, ultralisk, Space Invaders: cluster dynamics (latent_space_analysis/base/version_1/cluster_dynamics/base/version_0)
+### 2026-12-27, ultralisk, Space Invaders: cluster transitions (latent_space_analysis/base/version_1/cluster_transitions/base/version_0)
 
 Representation 5 (dense 512, mean ACU 0.37), K = 6 (ACU 0.58), surrogate policy 0, the analysis's inertia found again;
 2 536 episodes, 3 000 940 steps. Names from the images and from measures on the renderings dataset (6 940 steps, its
@@ -628,7 +631,7 @@ Unlike Breakout's, these clusters are the phases of a wave: every game starts in
 then 0, 2, 3 and 4 among themselves as the wave thins, and 4 back to 5 (15 %) when a wave is cleared. The games end
 from 4 (41 %), 2 (25 %), 3 (21 %).
 
-### 2026-12-27, ultralisk, Mario Bros: cluster dynamics (latent_space_analysis/base/version_0/cluster_dynamics/base/version_0)
+### 2026-12-27, ultralisk, Mario Bros: cluster transitions (latent_space_analysis/base/version_0/cluster_transitions/base/version_0)
 
 Representation 6 (dense 256, set by the configuration: the best single layer, mean ACU 0.26), K = 12 by the rule (ACU
 0.27; K = 4 within 0.01), surrogate policy 0, the analysis's inertia found again; 2 342 episodes, 3 000 478 steps.
@@ -647,7 +650,7 @@ Provisional: dense 256's clusters are weakly universal (ACU 0.27) and 12 cluster
 Figures: documentation/figures/breakout/transition_graph.png, space_invaders/transition_graph.png,
 mario_bros/transition_graph.png (copies of each run's transition_graph.png).
 
-### 2026-12-27, ultralisk, Breakout, Space Invaders and Mario Bros: memory prediction (in each game's cluster dynamics above)
+### 2026-12-27, ultralisk, Breakout, Space Invaders and Mario Bros: memory prediction (in each game's cluster transitions above)
 
 Does knowing the clusters visited before help to predict the next one? Each game's sequences of visits (repetitions
 merged, the episode's start and end as markers: the same sequences as the transition graphs), split by whole episodes,
