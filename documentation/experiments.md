@@ -374,7 +374,12 @@ about 250 steps on average, at most 986; whole games below: at most 1761 of the 
 reached the 13 000 steps (the ball no longer served) and the scoring script, which keeps every observation, was killed
 by earlyoom at 26.5 GB (a script outside the pipeline; no training was running).
 Videos (07:27 to 07:37, most likely actions): 18 of the 30 asked, no error in their log (probably games where the
-ball is no longer served, which RLlib's 10 minutes' timeout ends; not checked). Datasets (07:37 to 08:06):
+ball is no longer served, which RLlib's 10 minutes' timeout ends; not checked).
+Videos again (2026-12-29, sampled actions, videos.explore in atari_protocol.py): 7 of the 18 lasted 30 minutes
+(21 601 steps, the environment's limit): a ball lost, the screen frozen, so the same most likely action for ever,
+never FIRE. The 30 new ones last 606 to 1881 steps, none frozen; the 18 former deleted. The datasets, sampled, are not
+affected: 0.07 % of their steps on a frozen screen, 53 steps in a row at most.
+Datasets (07:37 to 08:06):
 observations, 2534 episodes, 3 001 073 steps, return 146 ± 110 (sampled actions), 1 truncated at 13 000 steps
 (239 MB on disk); renderings, 5 episodes, 5639 steps.
 Surrogate policies (08:08 to 11:04): surrogate policy 0 done (269 epochs, best validation loss 0.527 at epoch 234),

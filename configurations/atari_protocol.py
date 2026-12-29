@@ -144,6 +144,9 @@ def atari_configuration(name: str) -> ExplainabilityExperimentationConfiguration
     videos = configuration.video_episodes_generation_configuration
     videos.minimal_number_videos = 30
     videos.environment_configuration = WHOLE_GAME
+    # The actions sampled, as in the datasets (2026-12-29): with the most likely ones, Breakout's policy may never serve
+    # the ball again after losing it (a frozen screen, so the same action for ever): 7 videos of 18 lasted 30 minutes.
+    videos.explore = True
 
     # Trajectory datasets of the initial policy, on whole games.
     dataset = configuration.trajectory_dataset_configuration
