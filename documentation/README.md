@@ -6,6 +6,7 @@ The notebook of the reproduction: what was run, what came out, what it means.
 |---|---|
 | `experiments.md` | Every run, in order: date, machine, game, settings, results against the manuscript's targets. |
 | `hypotheses.md` | The hypotheses discussed, how each was tested, the verdict, what is left to test. |
+| `research_directions.pdf` (`.typ`) | The five directions of the research to come, in French (2026-12-29); drawn again with `typst compile documentation/research_directions.typ`. |
 | `figures/<game>/` | The figures these two files cite, one folder per game (`breakout`, `mario_bros`, `space_invaders`). |
 
 The figures by name, in each game's folder:
