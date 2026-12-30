@@ -161,6 +161,12 @@ def atari_configuration(name: str) -> ExplainabilityExperimentationConfiguration
     renderings.number_environments = 4
     renderings.environment_configuration_overrides = WHOLE_GAME
 
+    # Other games, for the cluster exchanges (2026-12-30): about 250.
+    unseen = configuration.unseen_dataset_configuration
+    unseen.number_steps = 300_000
+    unseen.number_environments = 6
+    unseen.environment_configuration_overrides = WHOLE_GAME
+
     # Surrogate policies: the network of the initial policy (the user's choice, 2026-12-21), in every game.
     surrogate = configuration.surrogate_policy_training_configuration
     surrogate.number_surrogate_policies = 3
@@ -213,4 +219,5 @@ def atari_configuration(name: str) -> ExplainabilityExperimentationConfiguration
     # Cluster links (the user's choice, 2026-12-29): the clusters of each layer against the next one's.
     configuration.cluster_links_configuration.representation_names = REPRESENTATION_NAMES
     configuration.cluster_perturbations_configuration.representation_names = REPRESENTATION_NAMES
+    configuration.cluster_exchanges_configuration.representation_names = REPRESENTATION_NAMES
     return configuration

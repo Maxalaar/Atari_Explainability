@@ -149,6 +149,17 @@ Strictly in the network's order. At every epoch the CKA falls with the depth, fr
   the coarse partitions (k-means with few clusters follows the main directions of variance).
 To test: the other games.
 
+## 7. The clusters gather what the next layers need not tell apart
+
+**Not supported** (Space Invaders, Breakout, Mario Bros; 2026-12-30). If so, exchanging two representations of a cluster
+should disturb the network less than two of different clusters, at an equal distance in the layer. The next layer's
+cluster does change less, but nearly as much or more in untrained networks; the next representation moves as much
+(-5 to 4 %) and the most likely action changes as often (-2 to 1 %, but 6 % for Space Invaders' dense 128). The
+clusters say little more than the distance about what follows (experiments.md, figure exchange_reductions).
+This does not touch their universality (the surrogate policies find the same ones) nor what they describe of the game.
+To test: other distances and clusterings (direction 4 of research_directions.pdf), such as a distance that weighs each
+direction by its effect on the output; partial exchanges.
+
 ## Practical consequences for the protocol
 
 - The surrogate policies of Mario Bros reached the 500 epochs' limit without early stopping (the validation loss

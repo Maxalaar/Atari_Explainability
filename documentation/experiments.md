@@ -800,3 +800,62 @@ a boundary apart; unseen observations; bootstrap intervals. The untrained dense 
 Note in French: documentation/links_between_layers.pdf. Figures (documentation/figures/, by
 scripts/figures/cluster_perturbations.py): links_between_layers, exchange_next_layer, exchange_spread, noise_spread,
 noise_amplitudes, noise_size.
+
+### 2026-12-30, ultralisk, Space Invaders, Breakout and Mario Bros: exchanges at an equal distance (best_checkpoint/cluster_exchanges/version_1, in the clusterings above)
+
+The main test of the procedure of 2026-12-27: is an exchange within a cluster less disturbing than one between clusters,
+the distance in the layer being equal? On games never seen (datasets/steps_unseen, 300 000 steps a game, seed 1000:
+neither learned from nor clustered): 2 000 observations of 235 to 254 episodes, each against 20 000 others (its own
+episode left out), ranked by distance and compared within hundredths of the partners (matched distances: equal within
+1 %). Every pair rather than three partners drawn for each. K from 2 to 20, 3 networks of each kind.
+
+Reduction (%): how much less an exchange within a cluster changes than one between clusters; 0: the cluster says nothing
+more than the distance. Random: the layer cut in the regions closest to K observations drawn at random. Actions:
+the Kullback-Leibler divergence, and whether the most likely action changes. (version_0: the same without the last
+measure, before the code was made reusable; the same results within 0.005 point.)
+
+| Game | Layer | Next cluster: trained | untrained | random (trained) | Next distance: trained | untrained | Divergence of the actions: trained | Most likely action: trained |
+|---|---|---|---|---|---|---|---|---|
+| Space Invaders | conv 1 | 59 | 67 | 3 | 2 | 0 | 0 | 1 |
+| Space Invaders | conv 2 | 51 | 72 | 7 | 0 | 0 | -10 | 0 |
+| Space Invaders | conv 3 | 26 | 59 | 6 | -2 | -2 | -12 | 0 |
+| Space Invaders | conv 4 | 48 | 71 | 8 | -2 | 0 | -17 | 0 |
+| Space Invaders | dense 512 | 43 | 62 | 9 | 0 | 1 | -34 | 0 |
+| Space Invaders | dense 256 | 6 | 53 | 3 | -5 | 0 | -35 | -1 |
+| Space Invaders | dense 128 | - | - | - | - | - | 3 | 6 |
+| Breakout | conv 1 | -4 | 60 | 0 | -4 | -1 | -23 | -2 |
+| Breakout | conv 2 | 50 | 49 | 8 | 1 | -1 | -32 | -1 |
+| Breakout | conv 3 | 28 | 41 | 7 | -4 | 0 | -45 | -1 |
+| Breakout | conv 4 | 50 | 56 | 7 | 0 | 0 | -40 | -1 |
+| Breakout | dense 512 | 15 | 49 | 4 | -1 | 0 | -48 | -1 |
+| Breakout | dense 256 | 10 | 37 | 1 | 4 | 0 | -29 | -1 |
+| Breakout | dense 128 | - | - | - | - | - | -29 | -2 |
+| Mario Bros | conv 1 | 53 | 61 | 7 | 1 | 1 | -1 | 1 |
+| Mario Bros | conv 2 | 54 | 62 | 8 | 2 | 1 | -18 | 1 |
+| Mario Bros | conv 3 | 49 | 63 | 8 | -1 | 3 | -36 | 0 |
+| Mario Bros | conv 4 | 34 | 71 | 6 | -1 | 0 | -42 | 0 |
+| Mario Bros | dense 512 | 34 | 58 | 6 | 0 | 0 | -43 | 1 |
+| Mario Bros | dense 256 | 16 | 40 | 4 | -5 | 0 | -60 | 0 |
+| Mario Bros | dense 128 | - | - | - | - | - | -14 | 0 |
+
+95 % intervals (bootstrap over the episodes) within about 1 point for the next cluster and distance, 5 for the divergence;
+the three surrogate policies agree.
+
+- The next cluster does change less within a cluster (6 to 59 % less, but for Breakout's conv 1), mostly far more than with a
+  random partition; but nearly as much or more in the untrained networks: by the procedure's own reading, an effect of
+  the architecture, not of the learning. A layer that only carries the same regions through is enough for it.
+- The representation of the next layer moves as much in both cases (-5 to 4 %).
+- The most likely action changes as often in both cases (-2 to 1 %), but for Space Invaders' dense 128 (6 %, of which
+  a random partition already gives 3).
+- The divergence is often larger within a cluster (down to -60 %). Not read as an effect of the clusters: the most likely
+  action does not show it, and a random partition gives part of it; probably the few very confident outputs, that weigh
+  much in it (not tested).
+
+So the hypothesis (the clusters gather what the next layers need not tell apart) is not supported, in any layer of the
+three games. Limits: k-means and the Euclidean distance only; whole exchanges; the intervals do not count the differences
+between networks (3 of each).
+
+Not done, of the procedure: the partial exchanges; the noise near and far from a boundary.
+
+Note in French: documentation/exchanges_at_equal_distance.pdf. Figures (documentation/figures/, by
+scripts/figures/cluster_exchanges.py): exchange_reductions, exchange_distances.

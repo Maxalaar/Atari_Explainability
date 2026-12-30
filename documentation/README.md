@@ -8,6 +8,7 @@ The notebook of the reproduction: what was run, what came out, what it means.
 | `hypotheses.md` | The hypotheses discussed, how each was tested, the verdict, what is left to test. |
 | `research_directions.pdf` (`.typ`) | The five directions of the research to come, in French (2026-12-29); drawn again with `typst compile documentation/research_directions.typ`. |
 | `links_between_layers.pdf` (`.typ`) | A perturbation in one layer followed in the next ones, in French, for discussion (2026-12-29); drawn again with `typst compile documentation/links_between_layers.typ`. |
+| `exchanges_at_equal_distance.pdf` (`.typ`) | Exchanges within and between clusters at an equal distance, in French, for discussion (2026-12-30); drawn again with `typst compile documentation/exchanges_at_equal_distance.typ`. |
 | `figures/<game>/` | The figures these two files cite, one folder per game (`breakout`, `mario_bros`, `space_invaders`). |
 
 The figures by name, in each game's folder:
@@ -29,6 +30,7 @@ Across the games, in `figures/` itself:
 |---|---|---|
 | `memory_prediction` | the accuracy of predicting the next cluster against the memory (0 to 4), one line per game | `scripts/figures/memory_prediction.py` |
 | `links_between_layers`, `exchange_next_layer`, `exchange_spread`, `noise_spread`, `noise_amplitudes`, `noise_size` | a layer perturbed (exchange with a neighbour, noise), the clusters of the next ones (in French, for `links_between_layers.pdf`) | `scripts/figures/cluster_perturbations.py` |
+| `exchange_reductions`, `exchange_distances` | exchanges within a cluster against between clusters, at an equal distance (in French, for `exchanges_at_equal_distance.pdf`) | `scripts/figures/cluster_exchanges.py` |
 
 Run the scripts from the repository's root (`python scripts/figures/<script>.py <game>`); each reads the results in
 `experiments/` and writes here.

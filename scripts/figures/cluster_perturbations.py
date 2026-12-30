@@ -3,31 +3,23 @@ cluster_links and cluster_perturbations (labels in French: the figures of docume
 
 python scripts/figures/cluster_perturbations.py"""
 
-import json
-from pathlib import Path
-
-import matplotlib
-
-matplotlib.use('Agg')
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-from maxalaar_explainability.clustering_agent_representation.latent_space_analysis.cluster_perturbations.plot_cluster_perturbations import (  # noqa: E402, E501
+import matplotlib.pyplot as plt
+import numpy as np
+from games_side_by_side import GAMES, NETWORKS, finish, read_configurations, read_summary
+from maxalaar_explainability.clustering_agent_representation.latent_space_analysis.cluster_perturbations.plot_cluster_perturbations import (  # noqa: E501
     draw_scores,
 )
-from maxalaar_reinforcement_learning.utilities.save.get_configuration_class import get_configuration_class  # noqa: E402
+from maxalaar_explainability.clustering_agent_representation.latent_space_analysis.figure_style import (
+    GRID,
+    GROUPS,
+    TEXT,
+    TEXT_SECONDARY,
+    TRAINED,
+    UNTRAINED,
+    remove_frame,
+)
 
-GAMES = {'space_invaders': 'Space Invaders', 'breakout': 'Breakout', 'mario_bros': 'Mario Bros'}
-FIGURES = Path('documentation/figures')
-TEXT, TEXT_SECONDARY, GRID, TRAINED, UNTRAINED = '#191919', '#666666', '#e6e6e6', '#257de0', '#f47230'
-GROUPS = (('surrogate_policies', 'Réseau entraîné', TRAINED, 'o'),
-          ('untrained_networks', 'Réseau non entraîné', UNTRAINED, 's'))
 SCORE = '0 : aucune observation ne change de cluster. 100 : autant de changements que le hasard.'
-
-
-def save(figure, name: str) -> None:
-    figure.savefig(FIGURES / f'{name}.pdf', metadata={'CreationDate': None}, bbox_inches='tight')
-    figure.savefig(FIGURES / f'{name}.png', dpi=130, bbox_inches='tight')
-    plt.close(figure)
 
 
 def draw_lines(axis, lines, names: list[str], title: str, top: float) -> None:
@@ -46,28 +38,17 @@ def draw_lines(axis, lines, names: list[str], title: str, top: float) -> None:
     axis.set_ylim(0, top)
     axis.grid(axis='y', color=GRID)
     axis.set_axisbelow(True)
-    axis.tick_params(length=0, labelcolor=TEXT_SECONDARY)
-    for spine in axis.spines.values():
-        spine.set_visible(False)
-
-
-def finish(figure, title: str, name: str, legend_axis=None) -> None:
-    figure.suptitle(title, x=0.01, ha='left', fontsize=14, color=TEXT)
-    figure.tight_layout()
-    if legend_axis is not None:
-        handles, labels = legend_axis.get_legend_handles_labels()
-        figure.legend(handles, labels, loc='upper left', bbox_to_anchor=(0.03, 0.0), ncol=3, frameon=False,
-                      fontsize=11)
-    save(figure, name)
+    remove_frame(axis)
 
 
 def main() -> None:
-    links, scores = {}, {}
-    for game in GAMES:
-        configuration = get_configuration_class(f'configurations/{game}.py')
-        links[game] = json.loads((configuration.cluster_links_path() / 'summary.json').read_text())['pairs']
-        scores[game] = json.loads((configuration.cluster_perturbations_path() / 'summary.json').read_text())['scores']
-        names = configuration.cluster_perturbations_configuration.representation_names
+    configurations = read_configurations()
+    links = {game: read_summary(configuration.cluster_links_path())['pairs']
+             for game, configuration in configurations.items()}
+    scores = {game: read_summary(configuration.cluster_perturbations_path())['scores']
+              for game, configuration in configurations.items()}
+    # The same in every game (atari_protocol.py).
+    names = configurations['breakout'].cluster_perturbations_configuration.representation_names
     layers = [str(number) for number in range(1, len(names) + 1)]
     pairs = [f'{first}\n↓\n{second}' for first, second in zip(names, names[1:], strict=False)]
 
@@ -79,7 +60,7 @@ def main() -> None:
     figure, axes = plt.subplots(1, 3, figsize=(16, 4.8), sharey=True)
     for axis, (game, title) in zip(axes, GAMES.items(), strict=True):
         draw_lines(axis, [([100 * pair[group]['next_from_previous']['mean'] for pair in links[game].values()], color,
-                           marker, label) for group, label, color, marker in GROUPS], pairs, title, 100)
+                           marker, NETWORKS[group]) for group, _, color, marker in GROUPS], pairs, title, 100)
     axes[0].set_ylabel('Information conservée (%)', color=TEXT)
     finish(figure, "Le cluster dans une couche dit-il le cluster dans la suivante ? (100 : entièrement)",
            'links_between_layers', axes[0])
@@ -99,7 +80,7 @@ def main() -> None:
             ('exchange_spread', 'neighbour', '1', 'Échange avec le plus proche voisin'),
             ('noise_spread', 'noise', '1.0', 'Bruit gaussien, amplitude 1')):
         figure, axes = plt.subplots(2, 3, figsize=(17, 9.6))
-        for line, (group, label, _, _) in zip(axes, GROUPS, strict=True):
+        for line, (group, label) in zip(axes, NETWORKS.items(), strict=True):
             for axis, (game, game_title) in zip(line, GAMES.items(), strict=True):
                 draw_scores(axis, [row(game, group, layer, kind, strength) for layer in layers], names, names)
                 axis.set_title(f'{game_title}, {label.lower()}', loc='left', fontsize=12, color=TEXT)
@@ -121,7 +102,7 @@ def main() -> None:
     figure, axes = plt.subplots(1, 3, figsize=(16, 4.8), sharey=True)
     for axis, (game, title) in zip(axes, GAMES.items(), strict=True):
         draw_lines(axis, [([100 * own for own in scores[game][group]['1']['noise_size']['1.0'].values()], color, marker,
-                           label) for group, label, color, marker in GROUPS], names, title, 200)
+                           NETWORKS[group]) for group, _, color, marker in GROUPS], names, title, 200)
         axis.axhline(100, color=TEXT_SECONDARY, linestyle='--', linewidth=1.2)
     axes[0].set_ylabel('Taille du bruit (%)', color=TEXT)
     finish(figure, 'Bruit ajouté dans conv 1 : sa taille dans les couches suivantes, relative à chaque couche\n'
