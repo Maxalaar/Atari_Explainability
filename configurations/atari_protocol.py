@@ -89,6 +89,9 @@ def atari_configuration(name: str) -> ExplainabilityExperimentationConfiguration
         environment_name='AtariRllib',
         environment_configuration=environment_configuration(name),
     )
+    if not hasattr(configuration, 'cluster_exchanges_configuration'):
+        raise RuntimeError('Maxalaar_Explainability must be on its branch experimental: run '
+                           '`git checkout experimental` in ../Maxalaar_Explainability.')
 
     # Initial policy: PPO with the usual settings for Atari (Huang et al. 2022, "The 37 implementation details of
     # proximal policy optimization", CleanRL's ppo_atari), but 64 environments of 128 steps per update: 16 processes

@@ -68,11 +68,11 @@ To follow every stage (the training of the initial policy, the datasets, the sur
 cluster metrics, and the state of each stage in the Text tab): `python ../Maxalaar_Explainability/scripts/monitoring.py`
 (stop the library's `monitoring.py` first: they share the page).
 
-## Branches
+## Branch of Maxalaar_Explainability
 
-`main` holds the analyses that proved conclusive; `experimental` holds everything in `main` and those being tried
-(memory prediction, cluster links, cluster perturbations, cluster exchanges). Maxalaar_Explainability has the same two
-branches: check out the same one in both.
+`../Maxalaar_Explainability` must be on its branch `experimental` (`git checkout experimental` there): this repository
+also uses the analyses being tried (memory prediction, cluster links, cluster perturbations, cluster exchanges), which
+its `main` does not have.
 
 ## Tests
 

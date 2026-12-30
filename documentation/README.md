@@ -32,8 +32,8 @@ Across the games, in `figures/` itself:
 | `links_between_layers`, `exchange_next_layer`, `exchange_spread`, `noise_spread`, `noise_amplitudes`, `noise_size` | a layer perturbed (exchange with a neighbour, noise), the clusters of the next ones (in French, for `links_between_layers.pdf`) | `scripts/figures/cluster_perturbations.py` |
 | `exchange_reductions`, `exchange_distances` | exchanges within a cluster against between clusters, at an equal distance (in French, for `exchanges_at_equal_distance.pdf`) | `scripts/figures/cluster_exchanges.py` |
 
-The analyses being tried (memory prediction, cluster links, cluster perturbations, cluster exchanges), their results,
-their notes in French and their figures are on this branch, `experimental`, and not on `main`.
+Being tried, not conclusive yet: memory prediction, cluster links, cluster perturbations and cluster exchanges (their
+code is on the branch `experimental` of Maxalaar_Explainability only).
 
 Run the scripts from the repository's root (`python scripts/figures/<script>.py <game>`); each reads the results in
 `experiments/` and writes here.
