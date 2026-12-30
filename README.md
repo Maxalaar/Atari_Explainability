@@ -33,7 +33,8 @@ python ../Maxalaar_Explainability/scripts/run_clustering_agent_representation.py
 
 Or stage by stage, with the scripts of `../Maxalaar_Explainability/scripts/`: `generate_trajectory_datasets.py`,
 `train_surrogate_policies.py`, `evaluate_surrogate_policies.py`, `analyse_cluster_metrics.py`,
-`analyse_cluster_transitions.py`, `analyse_cluster_links.py` (each takes only `--experimentation_configuration_file`).
+`analyse_cluster_transitions.py`, `analyse_cluster_links.py`, `analyse_cluster_perturbations.py` (each takes only
+`--experimentation_configuration_file`).
 
 Results in `experiments/<machine>/<game>/base/version_0/`, one folder per initial policy holding everything made
 from it:
@@ -54,7 +55,8 @@ base/version_0/
                 │   ├── clusters/           the clusters, read by every analysis
                 │   ├── cluster_metrics/    CU, AS, ACU
                 │   ├── cluster_transitions/version_<P>/    the agent from cluster to cluster
-                │   └── cluster_links/version_<P>/          from a layer's clusters to the next one's
+                │   ├── cluster_links/version_<P>/          from a layer's clusters to the next one's
+                │   └── cluster_perturbations/version_<P>/  a layer perturbed, the clusters of the next ones
                 └── over_training/      the metrics of the checkpoints epoch_<E>, together
 ```
 

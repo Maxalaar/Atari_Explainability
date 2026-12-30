@@ -717,7 +717,86 @@ becomes so (threshold 80 %).
   holds 98 % of the observations in each surrogate policy, and its CU is the lowest (0.34). The gap remains at K = 20
   (0.41 against 0.74).
 
-Caution: a weak link mixes what the layer changes with the instability of the k-means itself (not measured here).
+Is it the k-means's own instability? The same k-means run again on each layer with another seed (1 instead of 0; K = 2,
+4, 6, 10, 15, 20; 3 networks of each), its clusters against the saved ones, beside the link to the next layer over the
+same K (share of the entropy explained; a one-off script, not in the library):
+
+| Layer | Trained: other seed | Trained: next layer | Untrained: other seed | Untrained: next layer |
+|---|---|---|---|---|
+| conv 1 | 0.92 | 0.81 | 0.91 | 0.84 |
+| conv 2 | 0.94 | 0.84 | 0.86 | 0.84 |
+| conv 3 | 0.93 | 0.64 | 0.95 | 0.74 |
+| conv 4 | 0.90 | 0.70 | 0.88 | 0.83 |
+| dense 512 | 0.92 | 0.60 | 0.93 | 0.73 |
+| dense 256 | 0.95 | 0.25 | 0.93 | 0.69 |
+| dense 128 | 0.89 | - | 0.85 | - |
+
+Mostly not: another seed gives back about 0.9 of the clusters in every layer, trained or not. The gap between the two
+columns is what the layer changes: small from conv 1 to conv 3, large from conv 3 on in the trained networks, largest
+from dense 256 to dense 128. The untrained networks' links at conv 2 and conv 4 are close to the k-means's own limit.
+The mixed form is stricter than this measure: its shares are not corrected for the seed.
 
 Figures: documentation/figures/space_invaders/cluster_flows (K = 6, surrogate policy 0 and untrained network 0) and
 cluster_links_predictability (copies of the run's flows and predictability).
+
+### 2026-12-29, ultralisk, Breakout and Mario Bros: cluster links (latent_space_analysis/base/version_1 and version_0, best_checkpoint/cluster_links/version_0)
+
+As for Space Invaders above (share of the entropy of the next layer's clusters explained by this layer's), with the
+control by another seed of the k-means; K = 2, 4, 6, 10, 15, 20, 3 networks of each. Over every K from 2 to 20: each
+run's summary.md.
+
+Breakout:
+
+| Layers | Trained: other seed | Trained: next layer | Untrained: other seed | Untrained: next layer |
+|---|---|---|---|---|
+| conv 1 → conv 2 | 0.90 | 0.20 | 0.87 | 0.75 |
+| conv 2 → conv 3 | 0.89 | 0.71 | 0.90 | 0.68 |
+| conv 3 → conv 4 | 0.94 | 0.46 | 0.92 | 0.63 |
+| conv 4 → dense 512 | 0.91 | 0.64 | 0.90 | 0.70 |
+| dense 512 → dense 256 | 0.91 | 0.30 | 0.92 | 0.67 |
+| dense 256 → dense 128 | 0.91 | 0.43 | 0.93 | 0.59 |
+
+Mario Bros:
+
+| Layers | Trained: other seed | Trained: next layer | Untrained: other seed | Untrained: next layer |
+|---|---|---|---|---|
+| conv 1 → conv 2 | 0.88 | 0.77 | 0.85 | 0.81 |
+| conv 2 → conv 3 | 0.89 | 0.71 | 0.85 | 0.80 |
+| conv 3 → conv 4 | 0.90 | 0.71 | 0.87 | 0.78 |
+| conv 4 → dense 512 | 0.93 | 0.55 | 0.90 | 0.80 |
+| dense 512 → dense 256 | 0.93 | 0.52 | 0.93 | 0.76 |
+| dense 256 → dense 128 | 0.91 | 0.42 | 0.90 | 0.64 |
+
+- Common to the three games: from conv 3 on, the trained networks keep less of the clusters than the untrained ones, and
+  the k-means is stable (0.88 to 0.95 in the trained networks): training reorganises the clusters.
+- Where it does so depends on the game: gradually in Mario Bros, mostly at the last layer in Space Invaders, and in
+  Breakout at several places, the first being conv 1 to conv 2 (0.20 against 0.75 untrained). Not explained yet.
+
+### 2026-12-29, ultralisk, Space Invaders, Breakout and Mario Bros: cluster perturbations (best_checkpoint/cluster_perturbations/version_0, in the clusterings of the cluster links above)
+
+The representation of 4 000 observations perturbed in one layer (exchanged whole with that of the nearest neighbour of
+another episode, or white Gaussian noise added), their clusters compared in every later layer. Score: the changes of
+cluster, mean over K from 2 to 20, as a percentage of those of an exchange with any observation (0 none, 100 chance);
+means over 3 networks. In the last layer (dense 128):
+
+| Game | Neighbour in conv 1: trained | untrained | Noise 1 in conv 1: trained | untrained | Size of that noise: trained | untrained |
+|---|---|---|---|---|---|---|
+| Space Invaders | 57 | 13 | 53 | 20 | 76 % | 82 % |
+| Breakout | 80 | 38 | 101 | 34 | 143 % | 87 % |
+| Mario Bros | 48 | 34 | 34 | 35 | 49 % | 82 % |
+
+- The working hypothesis (the network damps the noise layer after layer) is not confirmed: the effect on the clusters
+  grows with depth in the three games, whichever layer is perturbed, even where the noise itself shrinks.
+- Training strengthens it for the exchange with a neighbour (before dense 256), and for the noise in Space Invaders and
+  Breakout, not for the noise from conv 1 in Mario Bros.
+- To the next layer alone, the neighbour changes the cluster little (scores of 2 to 35), 2 to 13 times less than any
+  observation of the same cluster; but it is also much closer.
+
+Not done, of the procedure of 2026-12-27: its main test, the exchange within a cluster against between clusters at an
+equal distance (nothing here says whether the clusters matter beyond distance); partial exchanges; the observations near
+a boundary apart; unseen observations; bootstrap intervals. The untrained dense 128 clusters of Mario Bros are unstable
+(0.72 with another seed).
+
+Note in French: documentation/links_between_layers.pdf. Figures (documentation/figures/, by
+scripts/figures/cluster_perturbations.py): links_between_layers, exchange_next_layer, exchange_spread, noise_spread,
+noise_amplitudes, noise_size.

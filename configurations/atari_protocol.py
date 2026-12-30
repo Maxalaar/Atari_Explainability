@@ -212,4 +212,5 @@ def atari_configuration(name: str) -> ExplainabilityExperimentationConfiguration
 
     # Cluster links (the user's choice, 2026-12-29): the clusters of each layer against the next one's.
     configuration.cluster_links_configuration.representation_names = REPRESENTATION_NAMES
+    configuration.cluster_perturbations_configuration.representation_names = REPRESENTATION_NAMES
     return configuration
