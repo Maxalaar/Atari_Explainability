@@ -68,6 +68,12 @@ To follow every stage (the training of the initial policy, the datasets, the sur
 cluster metrics, and the state of each stage in the Text tab): `python ../Maxalaar_Explainability/scripts/monitoring.py`
 (stop the library's `monitoring.py` first: they share the page).
 
+## Branches
+
+`main` holds the analyses that proved conclusive; `experimental` holds everything in `main` and those being tried
+(memory prediction, cluster links, cluster perturbations, cluster exchanges). Maxalaar_Explainability has the same two
+branches: check out the same one in both.
+
 ## Tests
 
 ```bash
