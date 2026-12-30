@@ -12,8 +12,8 @@ Maxalaar_Explainability, as Beyond_All_Reason_Reinforcement_Learning is Maxalaar
   pythonpath in pyproject.toml).
 - Branches (the user's choice, 2026-12-30), the same in Maxalaar_Explainability and Atari_Explainability, both checked
   out on the same one: main holds what has proved conclusive, experimental everything in main and the analyses being
-  tried (since that day: memory prediction, cluster links, cluster perturbations, cluster exchanges). A new analysis
-  starts on experimental; a correction of shared code goes to main, then `git merge main` on experimental. A
+  tried (since that day: memory prediction, cluster links, cluster perturbations, cluster exchanges), with their
+  results, notes and figures (Atari_Explainability's documentation/). A new analysis starts on experimental; a correction of shared code goes to main, then `git merge main` on experimental. A
   conclusive analysis is brought to main alone (its files, `git checkout experimental -- <files>`, and its lines in the
   shared ones), never by merging experimental, which would bring every one; then main is merged into experimental.
 - Not a package (the user's choice, 2026-12-21): an application, nothing imports it; pyproject.toml only configures
