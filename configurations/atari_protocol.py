@@ -54,7 +54,6 @@ REWARD_SCALE_FACTORS = {
 CNN = [(16, 4, 2), (32, 4, 2), (64, 4, 2), (128, 4, 2)]
 HIDDEN_LAYERS = [512, 256, 128]
 ACTIVATION = nn.LeakyReLU
-REPRESENTATION_NAMES = ['conv 1', 'conv 2', 'conv 3', 'conv 4', 'dense 512', 'dense 256', 'dense 128']
 
 # Environment steps of the training of the initial policy (one step: frameskip frames), the same in every game: the
 # thesis's Space Invaders budget (75.4 M steps); 40 M gave a policy playing about 1.45 times worse than the thesis's,
@@ -161,12 +160,6 @@ def atari_configuration(name: str) -> ExplainabilityExperimentationConfiguration
     renderings.number_environments = 4
     renderings.environment_configuration_overrides = WHOLE_GAME
 
-    # Other games, for the cluster exchanges (2026-12-30): about 250.
-    unseen = configuration.unseen_dataset_configuration
-    unseen.number_steps = 300_000
-    unseen.number_environments = 6
-    unseen.environment_configuration_overrides = WHOLE_GAME
-
     # Surrogate policies: the network of the initial policy (the user's choice, 2026-12-21), in every game.
     surrogate = configuration.surrogate_policy_training_configuration
     surrogate.number_surrogate_policies = 3
@@ -216,8 +209,4 @@ def atari_configuration(name: str) -> ExplainabilityExperimentationConfiguration
     transitions.minimum_number_clusters = 4
     transitions.action_names = ACTION_NAMES[name]
 
-    # Cluster links (the user's choice, 2026-12-29): the clusters of each layer against the next one's.
-    configuration.cluster_links_configuration.representation_names = REPRESENTATION_NAMES
-    configuration.cluster_perturbations_configuration.representation_names = REPRESENTATION_NAMES
-    configuration.cluster_exchanges_configuration.representation_names = REPRESENTATION_NAMES
     return configuration

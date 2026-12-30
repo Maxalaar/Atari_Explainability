@@ -33,8 +33,7 @@ python ../Maxalaar_Explainability/scripts/run_clustering_agent_representation.py
 
 Or stage by stage, with the scripts of `../Maxalaar_Explainability/scripts/`: `generate_trajectory_datasets.py`,
 `train_surrogate_policies.py`, `evaluate_surrogate_policies.py`, `analyse_cluster_metrics.py`,
-`analyse_cluster_transitions.py`, `analyse_cluster_links.py`, `analyse_cluster_perturbations.py`,
-`analyse_cluster_exchanges.py` (each takes only `--experimentation_configuration_file`).
+`analyse_cluster_transitions.py` (each takes only `--experimentation_configuration_file`).
 
 Results in `experiments/<machine>/<game>/base/version_0/`, one folder per initial policy holding everything made
 from it:
@@ -54,10 +53,7 @@ base/version_0/
                 ├── best_checkpoint/    (or epoch_<E>/) of the surrogate policies
                 │   ├── clusters/           the clusters, read by every analysis
                 │   ├── cluster_metrics/    CU, AS, ACU
-                │   ├── cluster_transitions/version_<P>/    the agent from cluster to cluster
-                │   ├── cluster_links/version_<P>/          from a layer's clusters to the next one's
-                │   ├── cluster_perturbations/version_<P>/  a layer perturbed, the clusters of the next ones
-                │   └── cluster_exchanges/version_<P>/      exchanges within and between clusters, at equal distance
+                │   └── cluster_transitions/version_<P>/    the agent from cluster to cluster
                 └── over_training/      the metrics of the checkpoints epoch_<E>, together
 ```
 
@@ -67,6 +63,12 @@ The tables to compare with the manuscript, in `base/version_0/surrogate_policies
 To follow every stage (the training of the initial policy, the datasets, the surrogate policies, their evaluation, the
 cluster metrics, and the state of each stage in the Text tab): `python ../Maxalaar_Explainability/scripts/monitoring.py`
 (stop the library's `monitoring.py` first: they share the page).
+
+## Branches
+
+`main` holds the analyses that proved conclusive; `experimental` holds everything in `main` and those being tried
+(memory prediction, cluster links, cluster perturbations, cluster exchanges). Maxalaar_Explainability has the same two
+branches: check out the same one in both.
 
 ## Tests
 
