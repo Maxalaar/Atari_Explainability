@@ -681,7 +681,7 @@ B (of all the visits, 51 %, 24 % and 31 % last one step). Memory 2 then mostly l
 clusters' boundaries: information the clustering loses (where the agent comes from), not evidence that the agent uses a
 memory. Left to test: the same with the visits of one step dropped (or merged into their neighbours).
 
-Figure: documentation/figures/memory_prediction.png (scripts/figures/memory_prediction.py).
+Figure: documentation/figures/three_games/memory_prediction.png (scripts/figures/memory_prediction.py).
 
 ### 2026-12-29, ultralisk, Breakout, Space Invaders and Mario Bros: the clusters made again and saved
 
@@ -797,7 +797,7 @@ equal distance (nothing here says whether the clusters matter beyond distance); 
 a boundary apart; unseen observations; bootstrap intervals. The untrained dense 128 clusters of Mario Bros are unstable
 (0.72 with another seed).
 
-Note in French: documentation/links_between_layers.pdf. Figures (documentation/figures/, by
+Note in French: documentation/reports/links_between_layers.pdf. Figures (documentation/figures/three_games/links_between_layers/, by
 scripts/figures/cluster_perturbations.py): links_between_layers, exchange_next_layer, exchange_spread, noise_spread,
 noise_amplitudes, noise_size.
 
@@ -857,5 +857,170 @@ between networks (3 of each).
 
 Not done, of the procedure: the partial exchanges; the noise near and far from a boundary.
 
-Note in French: documentation/exchanges_at_equal_distance.pdf. Figures (documentation/figures/, by
-scripts/figures/cluster_exchanges.py): exchange_reductions, exchange_distances.
+Note in French: documentation/reports/exchanges_at_equal_distance.pdf. Figures
+(documentation/figures/three_games/exchanges_at_equal_distance/, by scripts/figures/cluster_exchanges.py):
+exchange_reductions, exchange_distances.
+
+### 2026-12-30, ultralisk, Space Invaders, Breakout and Mario Bros: small and shaped noises (best_checkpoint/cluster_perturbations/version_1, in the clusterings above)
+
+The noise of version_0 again (the user's questions: smaller noises, comparable from one layer to another, against the
+untrained networks, for each K), on the 20 000 observations, 3 draws each, amplitudes 0.01 to 1 (1: as large as the
+layer's spread, the root of its total variance). Two noises of the same size: white (the same in every direction, that
+of version_0) and shaped (Gaussian, of the layer's own covariance). About 6 minutes a game.
+
+Why a shaped noise: conv 1 has 15 376 dimensions, but its points spread in about 10 to 28 of them (participation ratio
+of the covariance), dense 128 in 3 to 14 of 128. A white noise of 0.1 falls almost whole beside the points in conv 1
+(0.0 % of the observations change of cluster there, against 0.7 to 1.6 % in dense 128). The shaped one weighs more
+alike, though not equally: 0.8 to 3.5 % in conv 1, 2.5 to 7.0 % in dense 128.
+
+Noise of 0.1 in conv 1, seen in dense 128. Size: relative to the layer's spread, 100 as where it is added; changes: the
+observations that change of cluster, mean over K. Means over 3 networks (each network's in brackets).
+
+| Game | Noise | Size: trained | untrained | Changes: trained | untrained |
+|---|---|---|---|---|---|
+| Space Invaders | shaped | 321 (354, 298, 312) | 108 | 15.3 % (17.6, 13.6, 14.6) | 2.5 % |
+| Space Invaders | white | 103 (108, 100, 101) | 85 | 5.1 % | 1.2 % |
+| Breakout | shaped | 181 (191, 185, 167) | 109 | 9.0 % (9.6, 9.1, 8.4) | 6.1 % |
+| Breakout | white | 164 (152, 228, 113) | 91 | 8.1 % (7.8, 11.1, 5.4) | 2.6 % |
+| Mario Bros | shaped | 119 (103, 133, 121) | 107 | 6.3 % (5.4, 7.0, 6.5) | 4.7 % (5.0, 4.1, 4.8) |
+| Mario Bros | white | 52 (58, 57, 40) | 84 | 2.5 % | 3.1 % |
+
+- The untrained networks pass both noises on almost unchanged, whatever the layer (84 to 110). The trained ones sort
+  them: a shaped noise is amplified (up to 321 in Space Invaders), a white one mostly absorbed when added to conv 1, 2 or
+  3 (52 to 103 in dense 128), but in Breakout's conv 1 (164, the three policies far apart). The amplification comes
+  mostly from the convolutions and dense 512; from dense 256 to dense 128 there is none (97 to 105).
+- Shaped noise in the clusters of dense 128: more changes in the trained networks in the three games, 6 times in Space
+  Invaders, 1.5 in Breakout, 1.3 in Mario Bros. There the gap is small: it is also there for a noise added to dense 128
+  itself (5.2 against 4.3 %).
+- No threshold at small noises: the changes are proportional to the noise from 0.01 to about 0.1 (Space Invaders,
+  shaped: 1.6, 3.2, 8.1, 15.3 % at 0.01, 0.02, 0.05, 0.1). 0.1 was already small; the comparisons hold at 0.01, but
+  the two networks are nearly equal there in Mario Bros (0.54 and 0.49 %).
+- Number of clusters: the changes grow with K (more boundaries); as a percentage of chance much less (K = 3 to 20,
+  shaped, trained: 17 to 22 in Space Invaders, 9 to 16 in Breakout, 6 to 10 in Mario Bros). With the shaped noise,
+  the trained networks change more than the untrained ones at every K. K = 2 is apart: nearly every observation is in one cluster of dense 128 in
+  Space Invaders' surrogate policies and in Mario Bros' untrained networks.
+- Boundaries: the observations that change are the closest to a boundary of dense 128. In the untrained networks nearly
+  only the closest quarter (9.9, 22.7, 18.2 %, then 0 to 1.6 %); in the trained ones of Space Invaders and Breakout,
+  the farthest quarter too, a little (3.1 and 2.0 %). The distance to a boundary of conv 1 says little (trained: 10 to
+  19 %, 8 to 10 %, 6 to 7 % across the quarters).
+
+The clusters followed as the size is (maps noise_clusters_shaped and _white; drawn from the same results): the changes in
+a layer, 100 as many as when a shaped noise of 0.1 is added to this layer itself (for both noises: a white one changes
+nearly no cluster of the first layers, and cannot be divided by). Noise in conv 1, seen in dense 128:
+
+| Game | Shaped: trained | untrained | White: trained | untrained |
+|---|---|---|---|---|
+| Space Invaders | 280 (303, 259, 278) | 99 | 95 | 48 |
+| Breakout | 130 (127, 136, 126) | 103 | 116 (103, 165, 81) | 43 |
+| Mario Bros | 120 (108, 134, 119) | 108 | 48 | 70 |
+
+- Shaped noise: the untrained networks change nothing on the way (92 to 108 in every cell). The trained ones increase its
+  effect on the clusters in Space Invaders wherever it is added, in Mario Bros in the dense layers (first reduced, down
+  to 76, in the convolutions), in Breakout only when added to conv 1 (from conv 2 on, 86 to 119).
+- The clusters follow the size in Space Invaders and Mario Bros (280 against 321, 120 against 119), less in Breakout
+  (130 against 181): the noise is larger there, but does not change as many clusters.
+- White noise: its effect on the clusters grows on the way in every network, untrained ones included, even where its size
+  shrinks. It starts beside the points (1 to 37 where it is added), then the layers leave it more and more along their
+  directions. That corrects the reading of version_0: this growth with depth is mostly the architecture's.
+- K = 5, 10, 20: the same picture; the trained networks' values fall a little with K in Breakout (161, 131, 122) and Mario
+  Bros (130, 122, 112), rise in Space Invaders (269, 271, 294).
+
+Limits: the clustered observations, not unseen ones; 3 networks of each kind; the shaped noise has the covariance of the
+points, not their true shape: it may still leave the states the network knows. What a noise changes in the actions is
+not measured.
+
+Note in French: documentation/reports/noise_in_the_representations.pdf. Figures
+(documentation/figures/three_games/noise_in_the_representations/, by scripts/figures/noise_transmission.py, --tables for
+the numbers): noise_transmission_shaped, noise_transmission_white, noise_same_layer, noise_small_amplitudes,
+noise_number_of_clusters, noise_boundaries, noise_clusters_shaped and noise_clusters_white (mean over K, and _5_, _10_,
+_20_clusters); of these four maps, _difference: the trained networks less the untrained ones.
+
+### 2026-12-30, ultralisk, Space Invaders, Breakout and Mario Bros: noise outside the layer, and the actions (best_checkpoint/cluster_perturbations/version_2, in the clusterings above)
+
+Is the trained network deaf to what is not along its points, and does its behaviour resist (the user's reading of
+version_1)? 20 000 observations of games never seen (datasets/steps_unseen), one draw, amplitudes 0.1 to 1. A third
+noise, of the same size: white, but null along the main directions of the layer, those that hold 99 % of the variance of
+the clustered points (411 to 2 219 of 15 376 in conv 1, 61 to 101 of 128 in dense 128, trained). The unseen observations
+have 1 to 4 % of their variance outside them. Actions: the most likely one changes (%). About 4 minutes a game.
+
+Trained networks, noise of 0.1, means over 3. Size: in dense 128, 100 as where it is added.
+
+| Noise added to | Game | Size: shaped | white | outside | Action changes: shaped | white | outside |
+|---|---|---|---|---|---|---|---|
+| conv 1 | Space Invaders | 316 | 102 | 89 | 21.6 | 7.6 | 6.6 |
+| conv 1 | Breakout | 180 | 165 | 150 | 9.2 | 10.1 | 9.2 |
+| conv 1 | Mario Bros | 118 | 51 | 48 | 13.0 | 6.2 | 5.5 |
+| conv 2 | Space Invaders | 192 | 82 | 68 | 13.2 | 6.0 | 5.1 |
+| conv 2 | Breakout | 131 | 60 | 48 | 7.4 | 3.8 | 3.2 |
+| conv 2 | Mario Bros | 119 | 60 | 57 | 13.0 | 7.4 | 6.8 |
+| conv 3 | Space Invaders | 154 | 92 | 75 | 11.2 | 6.9 | 5.6 |
+| conv 3 | Breakout | 136 | 66 | 61 | 8.1 | 4.6 | 4.2 |
+| conv 3 | Mario Bros | 126 | 75 | 71 | 14.2 | 9.0 | 8.5 |
+| dense 256 | Space Invaders | 105 | 106 | 130 | 9.1 | 10.3 | 13.5 |
+| dense 256 | Breakout | 97 | 80 | 106 | 11.2 | 11.4 | 15.6 |
+| dense 256 | Mario Bros | 97 | 90 | 112 | 15.7 | 14.8 | 17.0 |
+| dense 128 | Space Invaders | 100 | 100 | 100 | 12.4 | 6.7 | 4.7 |
+| dense 128 | Breakout | 100 | 100 | 100 | 19.4 | 10.7 | 5.2 |
+| dense 128 | Mario Bros | 100 | 100 | 100 | 31.0 | 23.8 | 18.9 |
+
+- The sizes of version_1 hold on unseen games.
+- Less sensitive, not insensitive: added to conv 1, 2 or 3, the noise outside the layer still reaches dense 128 (48 to 89,
+  but Breakout's conv 1: 150). It changes the action 1.7 to 3.3 times less often than the shaped one, but in Breakout's
+  conv 1 (as often).
+- In the dense layers the selectivity is gone or reversed: in dense 512 and dense 256 the noise outside changes the
+  action more often than the shaped one, in the three games.
+- In dense 128 the noise outside changes no cluster (0.0 %) but the action of 5 to 19 % of the observations: directions of
+  little variance matter to the actions, and the k-means with the Euclidean distance does not see them. Not learned: see
+  the untrained networks below.
+- Untrained networks: the noise outside passes nearly as the white one (81 to 100). Their most likely action never
+  changes, even exchanged with any other observation (81, 71 and 91 % in the trained ones): no baseline.
+
+Added on 2026-12-31, from the same run: the baseline of the actions. The untrained networks' probabilities do move, if
+hardly: the total variation that the noise makes, as a percentage of the one that an exchange with any observation makes
+in the same network. Ratio: shaped over outside, mean of the 3 networks' ratios (1: not selective).
+
+| Noise added to | Game | Trained: shaped | outside | ratio | Untrained: shaped | outside | ratio |
+|---|---|---|---|---|---|---|---|
+| conv 1 | Space Invaders | 23.0 | 6.6 | 3.45 | 8.0 | 5.7 | 1.40 |
+| conv 1 | Breakout | 11.6 | 11.0 | 1.22 | 7.8 | 6.8 | 1.15 |
+| conv 1 | Mario Bros | 9.6 | 4.1 | 2.46 | 7.3 | 5.7 | 1.28 |
+| conv 2 | Space Invaders | 13.3 | 4.9 | 2.69 | 7.5 | 5.9 | 1.27 |
+| conv 2 | Breakout | 8.8 | 3.8 | 2.35 | 7.6 | 6.9 | 1.11 |
+| conv 2 | Mario Bros | 9.6 | 4.9 | 1.98 | 7.2 | 6.1 | 1.18 |
+| conv 3 | Space Invaders | 11.2 | 5.6 | 1.99 | 7.4 | 6.5 | 1.14 |
+| conv 3 | Breakout | 9.7 | 5.0 | 1.96 | 7.3 | 7.1 | 1.04 |
+| conv 3 | Mario Bros | 10.5 | 6.2 | 1.70 | 7.2 | 6.8 | 1.06 |
+| conv 4 | Space Invaders | 10.1 | 7.0 | 1.44 | 7.2 | 7.0 | 1.03 |
+| conv 4 | Breakout | 9.1 | 6.9 | 1.31 | 7.4 | 7.9 | 0.95 |
+| conv 4 | Mario Bros | 10.3 | 8.6 | 1.19 | 7.2 | 7.0 | 1.02 |
+| dense 512 | Space Invaders | 9.2 | 9.7 | 0.95 | 7.2 | 6.9 | 1.04 |
+| dense 512 | Breakout | 8.2 | 10.1 | 0.82 | 7.3 | 7.6 | 0.98 |
+| dense 512 | Mario Bros | 9.4 | 11.4 | 0.82 | 7.2 | 7.0 | 1.03 |
+| dense 256 | Space Invaders | 8.5 | 12.7 | 0.68 | 7.2 | 7.0 | 1.02 |
+| dense 256 | Breakout | 10.9 | 15.1 | 0.72 | 7.3 | 7.4 | 1.00 |
+| dense 256 | Mario Bros | 9.5 | 9.9 | 0.97 | 7.2 | 7.0 | 1.02 |
+| dense 128 | Space Invaders | 11.0 | 3.8 | 2.97 | 7.2 | 7.2 | 0.99 |
+| dense 128 | Breakout | 17.4 | 4.1 | 4.30 | 7.3 | 7.8 | 0.95 |
+| dense 128 | Mario Bros | 18.2 | 8.3 | 2.21 | 7.2 | 7.1 | 1.01 |
+
+- Convolutions: the selectivity is mostly learned. From conv 1 to conv 3 the ratio is 1.7 to 3.5 trained, 1.0 to 1.4
+  untrained (Breakout's conv 1 apart: 1.2 against 1.15); the architecture gives a small part of it, in conv 1 above all.
+- Dense 512 and 256: the reversal is learned (0.7 to 1.0 trained, 1.0 untrained), but small, and some networks of the two
+  kinds overlap in Breakout (dense 512) and Mario Bros (dense 256).
+- Dense 128: the clusters' blindness is NOT learned. In the untrained networks too, the noise outside changes no cluster
+  (at most 0.06 %) and moves the output as much as the shaped one (ratio 1.0). It comes from the k-means, which only
+  follows the directions of large variance. Training reduces what it misses, against the shaped noise (ratio 2.2 to 4.3).
+
+The same with the Kullback-Leibler divergence (the user's question; 10 000 unseen observations, other draws, a script not
+kept): the same conclusion. Shaped over outside, added to conv 2: 7.4, 6.7, 4.2 trained (Space Invaders, Breakout, Mario
+Bros), 1.7, 1.3, 1.4 untrained; in dense 128: 9.0, 20.6, 5.6 against 0.9 to 1.1. The divergence grows as the square of a
+small change: its root gives nearly the ratios above (conv 2: 2.7, 2.6, 2.1). 1 % of the observations make 19 to 38 % of
+its mean in the trained convolutions, but the medians agree. Proposed, not done: its root, relative to an exchange's, as
+the main measure.
+
+Limits: at an equal size, the noise outside is large for its directions (0.1 of the spread is 1 % of the variance, about
+all that the points have there), hence strong where these directions are few (dense layers); the most likely action, not
+the game's return; 3 networks.
+
+Figures (the same folder, by scripts/figures/noise_outside_the_cloud.py, --tables for the numbers): noise_actions,
+noise_outputs (trained and untrained), noise_transmission_outside, noise_clusters_outside (and _difference).

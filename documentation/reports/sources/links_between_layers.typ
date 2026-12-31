@@ -29,19 +29,19 @@ Trois imitateurs (« réseau entraîné » dans les figures) et trois réseaux n
 
 = 1. Les clusters de deux couches voisines se correspondent en partie
 
-#figure(image("figures/links_between_layers.png"), caption: [Part de l'information sur le cluster de la couche suivante donnée par le cluster de la couche actuelle, sans perturbation.])
+#figure(image("/figures/three_games/links_between_layers/links_between_layers.png"), caption: [Part de l'information sur le cluster de la couche suivante donnée par le cluster de la couche actuelle, sans perturbation.])
 
 Dans les réseaux non entraînés, les clusters passent assez bien d'une couche à l'autre. Dans les imitateurs, ils sont davantage réorganisés, surtout dans les dernières couches ; dans Breakout, aussi dès conv 2. Ce n'est pas un effet du tirage des k-moyennes : relancées avec une autre graine sur la même couche, elles conservent environ 90 % de l'information dans les imitateurs.
 
 = 2. Un voisin perturbe peu la couche suivante
 
-#figure(image("figures/exchange_next_layer.png"), caption: [Score dans la couche suivante, après un échange complet.])
+#figure(image("/figures/three_games/links_between_layers/exchange_next_layer.png"), caption: [Score dans la couche suivante, après un échange complet.])
 
 Échanger avec le plus proche voisin change deux à treize fois moins le cluster suivant qu'échanger avec une observation quelconque du même cluster. Mais ce voisin est aussi *bien plus proche* : la distance peut suffire à l'expliquer. C'est exactement ce que le contrôle à distance égale doit démêler.
 
 = 3. L'effet s'accumule avec la profondeur
 
-#figure(image("figures/exchange_spread.png", width: 92%), caption: [Échange avec le plus proche voisin. Chaque ligne suit une perturbation, de la couche où elle est faite jusqu'à la dernière.])
+#figure(image("/figures/three_games/links_between_layers/exchange_spread.png", width: 92%), caption: [Échange avec le plus proche voisin. Chaque ligne suit une perturbation, de la couche où elle est faite jusqu'à la dernière.])
 
 Après un échange dans conv 1, voici le score dans la dernière couche (dense 128) :
 
@@ -57,11 +57,11 @@ Les trois imitateurs d'un même jeu donnent presque la même valeur (4 points d'
 
 = 4. Le bruit gaussien va dans le même sens
 
-#figure(image("figures/noise_amplitudes.png"), caption: [Score dans la dernière couche, selon l'amplitude du bruit et la couche où il est ajouté (imitateurs).])
+#figure(image("/figures/three_games/links_between_layers/noise_amplitudes.png"), caption: [Score dans la dernière couche, selon l'amplitude du bruit et la couche où il est ajouté (imitateurs).])
 
 L'effet augmente régulièrement avec l'amplitude, sans seuil net. À 0,1, il reste faible (12 au plus). Conv 1 n'est particulièrement sensible que dans Breakout.
 
-#figure(image("figures/noise_size.png"), caption: [Taille du bruit ajouté dans conv 1 (amplitude 1), relative à la dispersion de chaque couche.])
+#figure(image("/figures/three_games/links_between_layers/noise_size.png"), caption: [Taille du bruit ajouté dans conv 1 (amplitude 1), relative à la dispersion de chaque couche.])
 
 *La taille du bruit et son effet sur les clusters sont deux choses différentes.* Dans Space Invaders et Mario Bros, le bruit rétrécit en traversant le réseau, et pourtant les observations changent de plus en plus de cluster. Dans Breakout, il grandit, mais de façon variable d'un imitateur à l'autre.
 

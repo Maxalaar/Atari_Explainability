@@ -221,6 +221,14 @@ def atari_configuration(name: str) -> ExplainabilityExperimentationConfiguration
 
     # Cluster links (the user's choice, 2026-12-29): the clusters of each layer against the next one's.
     configuration.cluster_links_configuration.representation_names = REPRESENTATION_NAMES
-    configuration.cluster_perturbations_configuration.representation_names = REPRESENTATION_NAMES
+    perturbations = configuration.cluster_perturbations_configuration
+    perturbations.representation_names = REPRESENTATION_NAMES
+    # version_0 of the results: 4 000 clustered observations, white noise from 0.1; version_1 (2026-12-30): the 20 000,
+    # 3 draws, from 0.01 (no threshold at small noises), the shaped noise; version_2: these settings, on unseen games,
+    # the noise outside the layer and the actions.
+    perturbations.unseen_observations = True
+    perturbations.number_observations = 20_000
+    perturbations.noise_amplitudes = [0.1, 0.25, 0.5, 1.0]
+    perturbations.noise_amplitude_shown = 0.1
     configuration.cluster_exchanges_configuration.representation_names = REPRESENTATION_NAMES
     return configuration

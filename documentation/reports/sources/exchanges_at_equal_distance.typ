@@ -28,13 +28,13 @@
 
 = 1. Le cluster suivant change moins, mais aussi sans apprentissage
 
-#figure(image("figures/exchange_distances.png", width: 92%), caption: [Mesure principale (M1), pour la couche étudiée dans chaque jeu. Bandes : intervalles à 95 %.])
+#figure(image("/figures/three_games/exchanges_at_equal_distance/exchange_distances.png", width: 92%), caption: [Mesure principale (M1), pour la couche étudiée dans chaque jeu. Bandes : intervalles à 95 %.])
 
 Dans ces trois couches, l'écart est net à toutes les distances, et bien plus grand qu'avec un découpage au hasard. Mais il existe aussi dans les réseaux non entraînés. Il suffit en effet qu'une couche conserve à peu près les mêmes régions que la précédente pour qu'il apparaisse. La procédure prévoyait ce cas : « l'effet vient de l'architecture, pas de l'apprentissage ».
 
 = 2. Au-delà des clusters, presque aucun écart
 
-#figure(image("figures/exchange_reductions.png", width: 84%), caption: [Réduction dans chaque couche, pour les trois mesures : M1, M2 et M3.])
+#figure(image("/figures/three_games/exchanges_at_equal_distance/exchange_reductions.png", width: 84%), caption: [Réduction dans chaque couche, pour les trois mesures : M1, M2 et M3.])
 
 - *Distance dans la couche suivante (M2) :* la réduction va de −5 à 4 % dans les imitateurs. Le cluster n'ajoute presque rien à la distance.
 - *Actions (M3) :* la divergence est souvent plus grande dans le même cluster, jusqu'à 60 % de plus. Il ne faut pas y lire un effet des clusters. Quand on regarde simplement si l'action la plus probable change, l'écart disparaît (de −2 à 1 %). La divergence est probablement dominée par quelques cas où le réseau est très sûr de lui, ce qui reste à vérifier.

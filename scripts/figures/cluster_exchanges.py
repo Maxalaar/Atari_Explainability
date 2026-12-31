@@ -1,11 +1,13 @@
 """At an equal distance, does an exchange within a cluster change the next layers less than one between clusters? The
 three games side by side, from their last cluster_exchanges (labels in French: the figures of
-documentation/exchanges_at_equal_distance.pdf).
+documentation/reports/exchanges_at_equal_distance.pdf).
 
 python scripts/figures/cluster_exchanges.py"""
 
+from functools import partial
+
 import matplotlib.pyplot as plt
-from games_side_by_side import GAMES, NETWORKS, finish, read_configurations, read_summary
+from games_side_by_side import GAMES, NETWORKS, read_configurations, read_summary, save_figure
 from maxalaar_explainability.clustering_agent_representation.latent_space_analysis.cluster_exchanges.plot_cluster_exchanges import (  # noqa: E501
     draw_reductions,
     draw_slices,
@@ -13,6 +15,7 @@ from maxalaar_explainability.clustering_agent_representation.latent_space_analys
 from maxalaar_explainability.clustering_agent_representation.latent_space_analysis.figure_style import TEXT
 
 # The layer of each game's cluster transitions, as in the test procedure.
+finish = partial(save_figure, 'exchanges_at_equal_distance')
 SHOWN_LAYERS = {'space_invaders': 5, 'breakout': 2, 'mario_bros': 6}
 MEASURES = {'next_cluster': 'Cluster suivant', 'next_distance': 'Distance dans la couche suivante',
             'action_divergence': 'Actions'}

@@ -160,6 +160,26 @@ This does not touch their universality (the surrogate policies find the same one
 To test: other distances and clusterings (direction 4 of research_directions.pdf), such as a distance that weighs each
 direction by its effect on the output; partial exchanges.
 
+## 8. Training makes the network more sensitive to the directions the observations spread in than to the others
+
+**Supported in the convolutions, not in the dense layers** (Space Invaders, Breakout, Mario Bros; 2026-12-30).
+A noise of the layer's own covariance, added to conv 1, reaches dense 128 amplified in the trained networks (321, 181, 119
+% of its relative size) and unchanged in the untrained ones (107 to 109); a white noise of the same size is absorbed in
+Mario Bros (52 against 84), unchanged in Space Invaders (103 against 85), amplified in Breakout (164 against 91). Added to
+conv 2, the three games agree: white absorbed (59 to 82), shaped amplified (121 to 193) (experiments.md, figures
+noise_transmission_shaped and _white). Weakest in Mario Bros.
+The stronger form (deaf, robust to what is outside) is refuted, on unseen games: a noise null along the directions that
+hold 99 % of the variance still reaches dense 128 (48 to 89 from conv 1, 2 or 3; Breakout's conv 1: 150). Added there it
+changes the action 1.7 to 3.3 times less often than the shaped one (Breakout's conv 1: as often), but more often in dense
+512 and dense 256; and in dense 128 it changes no cluster, yet 5 to 19 % of the actions (figure noise_actions).
+Against the untrained networks (2026-12-31, change of the output's probabilities, figure noise_outputs): the selectivity
+of the convolutions is mostly learned (shaped over outside: 1.7 to 3.5 against 1.0 to 1.4, but in Breakout's conv 1), the
+slight reversal in dense 512 and 256 too (0.7 to 1.0 against 1.0). The blindness of dense 128's clusters is not: the same
+in the untrained networks, it belongs to the k-means, and training rather reduces it (2.2 to 4.3 against 1.0).
+The clusters still miss directions of little variance that count for the actions: one more reason to try a distance that
+weighs each direction by its effect on the output (hypothesis 7), with the untrained networks as its baseline.
+To test: that distance; why Breakout's conv 1 is apart.
+
 ## Practical consequences for the protocol
 
 - The surrogate policies of Mario Bros reached the 500 epochs' limit without early stopping (the validation loss

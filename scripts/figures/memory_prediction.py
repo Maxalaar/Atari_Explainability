@@ -4,7 +4,7 @@ that the prediction knows: a Markov chain of that order), one line per game.
 Run from the repository's root, after Maxalaar_Explainability's scripts/analyse_memory_prediction.py on each game:
     python scripts/figures/memory_prediction.py [game ...]
 The games default to Breakout, Space Invaders and Mario Bros; each one's results are its configuration's last cluster
-transitions (memory_prediction.json). It writes documentation/figures/memory_prediction.{pdf,png}.
+transitions (memory_prediction.json). It writes documentation/figures/three_games/memory_prediction.{pdf,png}.
 """
 
 import json
@@ -61,7 +61,7 @@ def plot(games: list[str]) -> None:
     axis.set_title('Predicting the next cluster visited from the clusters visited before', color=TEXT_PRIMARY,
                    fontsize=11)
     figure.tight_layout()
-    save(figure, 'memory_prediction')
+    save(figure, 'three_games/memory_prediction')
 
 
 if __name__ == '__main__':

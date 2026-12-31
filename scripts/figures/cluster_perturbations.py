@@ -1,11 +1,14 @@
 """Does a perturbation in one layer spread to the next ones? The three games side by side, from their last
-cluster_links and cluster_perturbations (labels in French: the figures of documentation/links_between_layers.pdf).
+cluster_links and the first cluster_perturbations (labels in French: the figures of
+documentation/reports/links_between_layers.pdf).
 
 python scripts/figures/cluster_perturbations.py"""
 
+from functools import partial
+
 import matplotlib.pyplot as plt
 import numpy as np
-from games_side_by_side import GAMES, NETWORKS, finish, read_configurations, read_summary
+from games_side_by_side import GAMES, NETWORKS, read_configurations, read_summary, save_figure
 from maxalaar_explainability.clustering_agent_representation.latent_space_analysis.cluster_perturbations.plot_cluster_perturbations import (  # noqa: E501
     draw_scores,
 )
@@ -19,6 +22,7 @@ from maxalaar_explainability.clustering_agent_representation.latent_space_analys
     remove_frame,
 )
 
+finish = partial(save_figure, 'links_between_layers')
 SCORE = '0 : aucune observation ne change de cluster. 100 : autant de changements que le hasard.'
 
 
@@ -45,7 +49,8 @@ def main() -> None:
     configurations = read_configurations()
     links = {game: read_summary(configuration.cluster_links_path())['pairs']
              for game, configuration in configurations.items()}
-    scores = {game: read_summary(configuration.cluster_perturbations_path())['scores']
+    # version_0, the one of the note: the later ones have other amplitudes (noise_transmission.py).
+    scores = {game: read_summary(configuration.cluster_perturbations_path(0))['scores']
               for game, configuration in configurations.items()}
     # The same in every game (atari_protocol.py).
     names = configurations['breakout'].cluster_perturbations_configuration.representation_names

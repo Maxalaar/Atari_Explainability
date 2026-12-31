@@ -1,17 +1,31 @@
 # Documentation
 
-The notebook of the reproduction: what was run, what came out, what it means.
+What was run, what came out, what it means.
 
-| File | What it holds |
+| Where | What it holds |
 |---|---|
-| `experiments.md` | Every run, in order: date, machine, game, settings, results against the manuscript's targets. |
+| `reports/` | **To read or share**: the documents of a few pages, in French (below). |
+| `experiments.md` | The notebook: every run, in order: date, machine, game, settings, results against the manuscript's targets. |
 | `hypotheses.md` | The hypotheses discussed, how each was tested, the verdict, what is left to test. |
-| `research_directions.pdf` (`.typ`) | The five directions of the research to come, in French (2026-12-29); drawn again with `typst compile documentation/research_directions.typ`. |
-| `links_between_layers.pdf` (`.typ`) | A perturbation in one layer followed in the next ones, in French, for discussion (2026-12-29); drawn again with `typst compile documentation/links_between_layers.typ`. |
-| `exchanges_at_equal_distance.pdf` (`.typ`) | Exchanges within and between clusters at an equal distance, in French, for discussion (2026-12-30); drawn again with `typst compile documentation/exchanges_at_equal_distance.typ`. |
-| `figures/<game>/` | The figures these two files cite, one folder per game (`breakout`, `mario_bros`, `space_invaders`). |
+| `figures/<game>/` | The figures of one game (`breakout`, `mario_bros`, `space_invaders`). |
+| `figures/three_games/` | The figures of the three games side by side, one folder per report. |
 
-The figures by name, in each game's folder:
+## Reports
+
+| Report | The question | Date |
+|---|---|---|
+| [`noise_in_the_representations.pdf`](reports/noise_in_the_representations.pdf) | A noise added to a layer: what do its effects owe to training, against untrained networks? | 2026-12-31 |
+| [`exchanges_at_equal_distance.pdf`](reports/exchanges_at_equal_distance.pdf) | At an equal distance, do the clusters matter? | 2026-12-30 |
+| [`links_between_layers.pdf`](reports/links_between_layers.pdf) | Does a perturbation spread from a layer to the next ones? | 2026-12-29 |
+| [`research_directions.pdf`](reports/research_directions.pdf) | The five directions of the research to come. | 2026-12-29 |
+
+Their sources are in `reports/sources/`. To make one again, from the repository's root:
+
+```bash
+typst compile --root documentation documentation/reports/sources/<report>.typ documentation/reports/<report>.pdf
+```
+
+## Figures of one game
 
 | Figure | What it shows | Made by |
 |---|---|---|
@@ -24,13 +38,19 @@ The figures by name, in each game's folder:
 | `transition_graph` | the agent's transitions between named clusters | Maxalaar_Explainability's `scripts/plot_cluster_transitions.py` (copied from the run's folder) |
 | `cluster_flows`, `cluster_links_predictability` | the clusters of each layer against the next one's, trained and untrained networks | Maxalaar_Explainability's `scripts/plot_cluster_links.py` (copied from the run's folder: `flows`, `predictability`) |
 
-Across the games, in `figures/` itself:
+## Figures of the three games side by side
 
-| Figure | What it shows | Made by |
+In `figures/three_games/`, in French but `memory_prediction`:
+
+| Folder | Figures | Made by |
 |---|---|---|
-| `memory_prediction` | the accuracy of predicting the next cluster against the memory (0 to 4), one line per game | `scripts/figures/memory_prediction.py` |
-| `links_between_layers`, `exchange_next_layer`, `exchange_spread`, `noise_spread`, `noise_amplitudes`, `noise_size` | a layer perturbed (exchange with a neighbour, noise), the clusters of the next ones (in French, for `links_between_layers.pdf`) | `scripts/figures/cluster_perturbations.py` |
-| `exchange_reductions`, `exchange_distances` | exchanges within a cluster against between clusters, at an equal distance (in French, for `exchanges_at_equal_distance.pdf`) | `scripts/figures/cluster_exchanges.py` |
+| (none) | `memory_prediction`: the accuracy of predicting the next cluster against the memory (0 to 4) | `scripts/figures/memory_prediction.py` |
+| `links_between_layers/` | `links_between_layers`, `exchange_next_layer`, `exchange_spread`, `noise_spread`, `noise_amplitudes`, `noise_size`: a layer perturbed (exchange with a neighbour, noise), the clusters of the next ones | `scripts/figures/cluster_perturbations.py` |
+| `exchanges_at_equal_distance/` | `exchange_reductions`, `exchange_distances`: exchanges within a cluster against between clusters | `scripts/figures/cluster_exchanges.py` |
+| `noise_in_the_representations/` | `noise_transmission_shaped`, `_white`: the size of a noise in the next layers; `noise_clusters_shaped`, `_white` (and `_5_clusters`, `_10_clusters`, `_20_clusters`): the clusters it changes; `noise_same_layer`, `noise_small_amplitudes`, `noise_number_of_clusters`, `noise_boundaries`: by layer, amplitude, K and distance to a boundary | `scripts/figures/noise_transmission.py` |
+| `noise_in_the_representations/` | `noise_transmission_outside`, `noise_clusters_outside`: the noise outside the layer's main directions; `noise_actions`, `noise_outputs` (against the untrained networks): what the noises change of the actions | `scripts/figures/noise_outside_the_cloud.py` |
+
+`_difference`: the trained networks less the untrained ones.
 
 Being tried, not conclusive yet: memory prediction, cluster links, cluster perturbations and cluster exchanges (their
 code is on the branch `experimental` of Maxalaar_Explainability only).
